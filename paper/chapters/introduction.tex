@@ -1,0 +1,115 @@
+
+\begin{figure*}[!t]
+    \small
+    \setlength{\tabcolsep}{0.6mm}
+    \setlength{\fboxsep}{1mm}
+    \renewcommand{\arraystretch}{1.0}
+
+    \noindent\textbf{I.~A video}: two objects, one lamp, slick floor, eye-level camera\\[1.5pt]
+    \fbox{\begin{tabular}{@{}ccc@{}}
+    \includegraphics[width=57.2mm]{figures/frames/simple_f000_raw.pdf} &
+    \includegraphics[width=57.2mm]{figures/frames/simple_f012_raw.pdf} &
+    \includegraphics[width=57.2mm]{figures/frames/simple_f027_raw.pdf}
+    \end{tabular}}\\[4pt]
+
+    \textbf{II.~A second video, annotation drawn on}: five objects, three lamps, matte floor, raised camera\\[1.5pt]
+    \fbox{\begin{tabular}{@{}ccc@{}}
+    \includegraphics[width=57.2mm]{figures/frames/complex_f000_annot.pdf} &
+    \includegraphics[width=57.2mm]{figures/frames/complex_f008_annot.pdf} &
+    \includegraphics[width=57.2mm]{figures/frames/complex_f020_annot.pdf}
+    \end{tabular}}\\[4pt]
+
+    \fbox{\begin{minipage}[t]{72mm}\raggedright
+    \textbf{III.~Kept per object, per frame}\\[1.5pt]
+    Taxonomy (3 levels): Interaction Events\,$\to$\,Collision\,$\to$\,\emph{Highly Inelastic}; State Transitions\,$\to$\,Motion Change\,$\to$\,\emph{Moving to Stopping}.\\
+    Attributes: plastic sphere, mass $1.03$\,kg, friction $0.40$, elasticity $0.10$.\\
+    Vocabulary: 4 shapes $\times$ 5 materials.
+    \end{minipage}}
+    \hfill
+    \fbox{\begin{minipage}[t]{98mm}\raggedright
+    \textbf{IV.~One generated question in full} (template \texttt{friction\_comparison}, \textsc{medium})\\[1.5pt]
+    \emph{What the model sees}: 32 sampled frames, the question, and the options---plus every object's mass and friction when properties are \emph{given}.\\
+    \emph{Q}: Which object had the highest friction coefficient?\\
+    \emph{Options}: goldenrod box $\mid$ gray sphere $\mid$ \textbf{purple box} $\mid$ mediumblue sphere $\mid$ gold cylinder\\
+    \emph{From the log}: friction $0.6$, $0.5$, $\mathbf{0.8}$, $0.4$, $0.7$---the purple box is the answer; the distractors are the scene's other objects.\\
+    This log yields $8$ questions, from \textsc{easy} (``Are there any collisions?'') to \textsc{hard} (``the momentum ratio is $0.65$---what does that indicate?'').
+    \end{minipage}}
+
+    \caption{\textbf{A PHLOP scene.}
+    I: a video as the model receives it.
+    II: a second, independently sampled video with its stored annotation drawn on.
+    III: the record kept per object, per frame.
+    IV: one question generated from that record, with the log values that fix the answer and distractors.}
+    \label{fig:phlop_frames}
+\end{figure*}
+    
+\begin{table*}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3.5pt}
+        \renewcommand{\arraystretch}{1.15}
+        \caption{\textbf{Visual physical-reasoning benchmarks.}
+        \cmark supported, \warn partial, \xmark absent; bold rows are those where PHLOP alone has \cmark.
+        \textit{Counterfactual dynamics} means re-simulated rollouts with one parameter changed, not verbal what-ifs.}
+        \label{tab:phlop_full_comparison}
+        \begin{tabular}{p{5.0cm}cccccccc}
+        \toprule
+        \textbf{Capability / Dataset} &
+        \textbf{PHLOP} &
+        \shortstack{\textbf{Physion++}\\\cite{tung2023physion++}} &
+        \shortstack{\textbf{ComPhy}\\\cite{chen2022comphy}} &
+        \shortstack{\textbf{CLEVRER}\\\cite{yi2020clevrer}} &
+        \shortstack{\textbf{ContPhy}\\\cite{zheng2024contphy}} &
+        \shortstack{\textbf{AGQA}\\\cite{grunde2021agqa}} &
+        \shortstack{\textbf{CATER}\\\cite{girdhar2019cater}} &
+        \shortstack{\textbf{PHYRE}\\\cite{bakhtin2019phyre}} \\
+        % \textbf{Physion++} &
+        % \textbf{ComPhy} &
+        % \textbf{CLEVRER} &
+        % \textbf{ContPhy} &
+        % \textbf{AGQA} &
+        % \textbf{CATER} &
+        % \textbf{PHYRE} \\
+        \midrule
+        \multicolumn{9}{l}{\textit{Task and annotation}} \\
+        Video question answering             & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \xmark \\
+        Object state at every frame          & \cmark & \cmark & \warn  & \cmark & \warn  & \warn  & \warn  & \warn \\
+        \textbf{Multi-level event taxonomy}  & \textbf{\cmark} & \xmark & \warn  & \xmark & \xmark & \xmark & \xmark & \xmark \\
+        Quantitative physical properties     & \cmark & \cmark & \warn  & \xmark & \warn  & \xmark & \xmark & \warn \\
+        Property inference from few examples & \warn  & \warn  & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+        Counterfactual dynamics              & \warn  & \warn  & \cmark & \cmark & \warn  & \xmark & \xmark & \xmark \\
+        \midrule
+        \multicolumn{9}{l}{\textit{Physical events carrying a label}} \\
+        \textbf{Rotational dynamics}         & \textbf{\cmark} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+        \textbf{Friction-induced events}     & \textbf{\cmark} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+        \textbf{Elastic vs.\ inelastic collision} & \textbf{\cmark} & \warn  & \warn  & \xmark & \xmark & \xmark & \xmark & \xmark \\
+        \textbf{Onset of motion}             & \textbf{\cmark} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+        \bottomrule
+        \end{tabular}
+\end{table*}
+        
+Physical reasoning is a core competence of vision systems~\cite{battaglia2013simulation,piloto2022intuitive}, yet video--language models trained on physics question answering~\cite{yi2020clevrer,tung2023physion++,chow2025physbench} often reach high accuracy without it, because many benchmarks permit \emph{template memorization} or \emph{textual shortcuts}~\cite{goyal2017vqa,agrawal2018dont,melnik2023benchmarks}.
+Leaderboards that cannot audit that gap are hard to interpret.
+
+Existing resources each leave part of the gap open (Table~\ref{tab:phlop_full_comparison}).
+CLEVRER~\cite{yi2020clevrer} pioneered causal video QA and logs object state at every frame, but its events are symbolic labels over scenes with no continuous physical parameters.
+ComPhy~\cite{chen2022comphy} reduces the hidden properties to categorical mass and charge and omits rotation.
+% supports compositional engine interventions while reducing the hidden properties to categorical mass and charge, and omits rotation.
+Physion++~\cite{tung2023physion++} provides real-valued mass, friction and elasticity, but its labels are binary outcome predictions rather than a structured event taxonomy.
+% Physion++~\cite{tung2023physion++} provides real-valued mass, friction and elasticity alongside per-frame object state, but its labels are binary outcome predictions rather than a structured event taxonomy.
+No existing resource combines (i)~real-valued physical parameters with per-frame, taxonomy-structured event labels, (ii)~splits that hold out whole materials rather than reshuffling the same scenes, and (iii)~an audit of which questions remain solvable when the video is withheld.
+
+We introduce PHLOP (Physics-Grounded Hierarchical Labels for Object Properties).
+Every scene is generated in MuJoCo~\cite{todorov2012mujoco} with real-valued parameters; every answer is tied to simulation logs; every event label sits in a hierarchical taxonomy; and every test object is made of a material held out of training.
+On this benchmark we LoRA-fine-tune three open VLMs under 
+% graded difficulty
+four training curricula, with each object's mass and friction either withheld from the prompt or listed in it, then re-evaluate the same checkpoints with the video replaced by blank frames so that shortcut solvability is measured rather than hidden.
+        
+The contributions are as follows.
+(1)~A physically parameterized benchmark: MuJoCo videos with per-object, per-frame taxonomy labels, real-valued attributes, splits whose test materials are held out of training, and open code that generates the scenes and the questions.
+% (2)~Splits with held-out materials and 
+(2)~A curriculum study of SmolVLM2, Qwen2-VL, and InternVL3 under four training curricula (\textit{E}, \textit{EM}, \textit{H}, \textit{All}; Sec.~\ref{sec:curricula}) and two prompt settings.
+(3)~A text-only ablation that re-scores every checkpoint with the video replaced by blank frames, and the \emph{video-required} accuracy it licenses: the score left once the templates the ablation exposes as text-solvable are dropped (Sec.~\ref{sec:cond-t}).
+   
+% depending on the model, so most of what fine-tuning buys is fluency with the question templates and the property values written into the prompt, and a leak-filtered \emph{video-required} accuracy that excludes an always-correct unanswerable bucket and the empirically text-solvable templates (Section~\ref{sec:cond-t}).
+        

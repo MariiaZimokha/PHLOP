@@ -1,15 +1,18 @@
 # PHLOP 
-**P**hysics-grounded **H**ierarchical **L**atent space for **O**bject state and **P**resentation.  
+**P**hysics-grounded **H**ierarchical **L**abels for **O**bject **P**roperties.
 
-PHLOP is an open dataset and benchmark designed to assess the physical
-reasoning capabilities of video–language models. It provides
+PHLOP is an open dataset and diagnostic video–QA benchmark for probing how
+video–language models handle physics-grounded scenes. It provides
 synthetic videos generated via the MuJoCo physics engine, along with
 multi‑modal annotations (RGB frames, segmentation masks, bounding boxes and
 per–frame taxonomy labels) and automatically generated question–answer pairs.
-These questions probe a wide range of Newtonian concepts—collision dynamics,
+These questions probe Newtonian concepts—collision dynamics,
 rolling and sliding, energy dissipation, friction and more—and can be
 presented to models under different prompting conditions (video only,
-physics parameters, taxonomy labels or both).
+physics parameters, taxonomy labels or both). For paper framing, high
+fine-tuning accuracy is best read as adaptation to PHLOP’s templates and cues
+(see Validity flags in `QUESTION_LIST.md`), not as proof of grounded physical
+understanding.
 
 
 

@@ -1,0 +1,286 @@
+{
+  "cond_T_full": {
+    "acc": 0.7704881820189972,
+    "n": 22635,
+    "by_difficulty": {
+      "easy": {
+        "acc": 0.6832686502802933,
+        "n": 9276.0
+      },
+      "hard": {
+        "acc": 0.9913019079685746,
+        "n": 3564.0
+      },
+      "medium": {
+        "acc": 0.7752179327521793,
+        "n": 9636.0
+      },
+      "very_hard": {
+        "acc": 0.6226415094339622,
+        "n": 159.0
+      }
+    },
+    "by_question_type": {
+      "apparent_contradiction": {
+        "acc": 1.0,
+        "n": 1076.0
+      },
+      "collision_presence": {
+        "acc": 0.7133468149646107,
+        "n": 1978.0
+      },
+      "direction_reversal": {
+        "acc": 0.9033613445378151,
+        "n": 238.0
+      },
+      "energy_analysis_taxonomy": {
+        "acc": 1.0,
+        "n": 341.0
+      },
+      "event_sequence": {
+        "acc": 0.40384615384615385,
+        "n": 52.0
+      },
+      "fastest_object": {
+        "acc": 0.7274247491638796,
+        "n": 1196.0
+      },
+      "four_hop_causation": {
+        "acc": 1.0,
+        "n": 56.0
+      },
+      "friction_coefficient_comparison": {
+        "acc": 0.9809384164222874,
+        "n": 682.0
+      },
+      "friction_comparison": {
+        "acc": 0.5259373394966615,
+        "n": 1947.0
+      },
+      "friction_scaling": {
+        "acc": 1.0,
+        "n": 1114.0
+      },
+      "indirect_causation": {
+        "acc": 0.19402985074626866,
+        "n": 67.0
+      },
+      "mass_ratio": {
+        "acc": 0.7688679245283019,
+        "n": 212.0
+      },
+      "momentum_conservation": {
+        "acc": 0.9621489621489622,
+        "n": 819.0
+      },
+      "newtons_second_law": {
+        "acc": 1.0,
+        "n": 1367.0
+      },
+      "object_count": {
+        "acc": 0.9626828038325769,
+        "n": 1983.0
+      },
+      "property_competition": {
+        "acc": 0.8333333333333334,
+        "n": 36.0
+      },
+      "relative_velocity_decision": {
+        "acc": 0.5352112676056338,
+        "n": 71.0
+      },
+      "relative_velocity_magnitude": {
+        "acc": 0.66,
+        "n": 150.0
+      },
+      "rolling_detection": {
+        "acc": 0.4092976250631632,
+        "n": 1979.0
+      },
+      "shape_distribution": {
+        "acc": 0.9911439114391144,
+        "n": 1355.0
+      },
+      "stationary_duration": {
+        "acc": 0.9537528430629265,
+        "n": 1319.0
+      },
+      "stationary_start_time": {
+        "acc": 0.5052790346907994,
+        "n": 1326.0
+      },
+      "stopped_objects_count": {
+        "acc": 0.43664815749621405,
+        "n": 1981.0
+      },
+      "temporal_consistency": {
+        "acc": 1.0,
+        "n": 188.0
+      },
+      "velocity_scaling": {
+        "acc": 1.0,
+        "n": 1102.0
+      }
+    },
+    "answer_accuracy_official": 0.7704881820189972,
+    "per_question_type_official": {
+      "stationary_duration": {
+        "accuracy": 0.9537528430629265,
+        "f1": 0.9537528430629265,
+        "count": 1319
+      },
+      "stopped_objects_count": {
+        "accuracy": 0.43664815749621405,
+        "f1": 0.43664815749621405,
+        "count": 1981
+      },
+      "stationary_start_time": {
+        "accuracy": 0.5052790346907994,
+        "f1": 0.5052790346907994,
+        "count": 1326
+      },
+      "collision_presence": {
+        "accuracy": 0.7133468149646107,
+        "f1": 0.7133468149646107,
+        "count": 1978
+      },
+      "object_count": {
+        "accuracy": 0.9626828038325769,
+        "f1": 0.9626828038325769,
+        "count": 1983
+      },
+      "friction_comparison": {
+        "accuracy": 0.5259373394966615,
+        "f1": 0.6284026707755521,
+        "count": 1947
+      },
+      "rolling_detection": {
+        "accuracy": 0.4092976250631632,
+        "f1": 0.4092976250631632,
+        "count": 1979
+      },
+      "shape_distribution": {
+        "accuracy": 0.9911439114391144,
+        "f1": 0.9911439114391144,
+        "count": 1355
+      },
+      "newtons_second_law": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 1367
+      },
+      "velocity_scaling": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 1102
+      },
+      "friction_scaling": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 1114
+      },
+      "fastest_object": {
+        "accuracy": 0.7274247491638796,
+        "f1": 0.8598035117056857,
+        "count": 1196
+      },
+      "apparent_contradiction": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 1076
+      },
+      "friction_coefficient_comparison": {
+        "accuracy": 0.9809384164222874,
+        "f1": 0.9943069027746447,
+        "count": 682
+      },
+      "momentum_conservation": {
+        "accuracy": 0.9621489621489622,
+        "f1": 0.9905372405372406,
+        "count": 819
+      },
+      "energy_analysis_taxonomy": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 341
+      },
+      "indirect_causation": {
+        "accuracy": 0.19402985074626866,
+        "f1": 0.3233830845771144,
+        "count": 67
+      },
+      "four_hop_causation": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 56
+      },
+      "relative_velocity_magnitude": {
+        "accuracy": 0.66,
+        "f1": 0.83,
+        "count": 150
+      },
+      "event_sequence": {
+        "accuracy": 0.40384615384615385,
+        "f1": 0.9748240541509772,
+        "count": 52
+      },
+      "temporal_consistency": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "count": 188
+      },
+      "direction_reversal": {
+        "accuracy": 0.9033613445378151,
+        "f1": 0.9033613445378151,
+        "count": 238
+      },
+      "property_competition": {
+        "accuracy": 0.8333333333333334,
+        "f1": 0.8933333333333332,
+        "count": 36
+      },
+      "mass_ratio": {
+        "accuracy": 0.7688679245283019,
+        "f1": 0.7688679245283019,
+        "count": 212
+      },
+      "relative_velocity_decision": {
+        "accuracy": 0.5352112676056338,
+        "f1": 0.8326760563380281,
+        "count": 71
+      }
+    }
+  },
+  "cond_T_high_leak_types_only": {
+    "acc": 0.9833483348334834,
+    "n": 2222,
+    "types": [
+      "momentum_conservation",
+      "newtons_second_law",
+      "property_competition"
+    ]
+  },
+  "cond_T_on_video_required_templates": {
+    "acc": 0.7473178856610984,
+    "n": 20413,
+    "by_difficulty": {
+      "easy": {
+        "acc": 0.6832686502802933,
+        "n": 9276.0
+      },
+      "hard": {
+        "acc": 1.0,
+        "n": 2745.0
+      },
+      "medium": {
+        "acc": 0.7380578062643609,
+        "n": 8269.0
+      },
+      "very_hard": {
+        "acc": 0.5609756097560976,
+        "n": 123.0
+      }
+    }
+  },
+  "note": "Cond-T on video-required templates should be near chance if those templates truly need vision. High-leak types should be >> chance."
+}

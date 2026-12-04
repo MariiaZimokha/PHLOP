@@ -80,6 +80,17 @@ def _best_dtype(device: str) -> torch.dtype:
     return torch.bfloat16
 
 
+def _best_attn_implementation() -> str:
+    """flash_attention_2 when the package is installed, otherwise sdpa."""
+    try:
+        import flash_attn  # noqa: F401
+        if torch.cuda.is_available():
+            return "flash_attention_2"
+    except ImportError:
+        pass
+    return "sdpa"
+
+
 def _empty_device_cache(device: str) -> None:
     if device == "cuda" or (isinstance(device, torch.device) and device.type == "cuda"):
         torch.cuda.empty_cache()
@@ -549,7 +560,7 @@ def run_zero_shot_qwen2vl(
             QWEN2_VL_MODEL_ID,
             device_map="auto",
             torch_dtype=dtype,
-            attn_implementation="flash_attention_2",
+            attn_implementation=_best_attn_implementation(),
         )
 
     if results_dir:
@@ -638,6 +649,8 @@ def finetune_single_config_qwen2vl(
 
     device = _get_device()
     dtype = _best_dtype(device)
+    attn_impl = _best_attn_implementation()
+    print(f"  Attention implementation: {attn_impl}")
 
     owns_model = base_model is None
     if processor is None:
@@ -684,7 +697,7 @@ def finetune_single_config_qwen2vl(
             QWEN2_VL_MODEL_ID,
             device_map="auto",
             torch_dtype=dtype,
-            attn_implementation="flash_attention_2",
+            attn_implementation=_best_attn_implementation(),
         )
 
     base_model.config.use_cache = False
@@ -802,7 +815,7 @@ def run_test_comparison_qwen2vl(
         QWEN2_VL_MODEL_ID,
         device_map="auto",
         torch_dtype=dtype,
-        attn_implementation="flash_attention_2",
+        attn_implementation=_best_attn_implementation(),
     )
 
     table = []

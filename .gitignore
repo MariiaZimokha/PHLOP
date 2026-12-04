@@ -181,3 +181,13 @@ notebooks/models/
 notebooks/.mplcache/
 notebooks/comparison_output.zip
 ablation_experiments/
+
+# Raw per-question predictions and their zip archives. Summaries stay tracked.
+notebooks/results_text_only/**/text_only_predictions_*.json
+notebooks/results_text_only_train/**/*predictions*.json
+notebooks/results_text_only.zip
+notebooks/results_text_only_train.zip
+notebooks/results_text_only/.ipynb_checkpoints/
+paper/_build/
+*.textClipping
+**/.DS_Store

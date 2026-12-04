@@ -774,8 +774,10 @@ def finetune_single_config(
 
     training_args = TrainingArguments(
         output_dir=ckpt_dir,
-        per_device_train_batch_size=1,
-        gradient_accumulation_steps=16,
+        # Effective batch stays 16 (4 * 4). Batch 1 left the GPU idle.
+        per_device_train_batch_size=4,
+        per_device_eval_batch_size=16,
+        gradient_accumulation_steps=4,
         gradient_checkpointing=True,
         learning_rate=1e-4,
         max_steps=max_steps if use_steps else -1,

@@ -129,8 +129,10 @@ class CameraSettings:
                 self.model, mujoco.mjtObj.mjOBJ_JOINT, f"obj{i}_free"
             )
             if joint_id != -1:
-                pos = np.array(self.data.qpos[joint_id : joint_id + 3])
-                vel = np.array(self.data.qvel[joint_id : joint_id + 3])
+                qadr = self.model.jnt_qposadr[joint_id]
+                dofadr = self.model.jnt_dofadr[joint_id]
+                pos = np.array(self.data.qpos[qadr : qadr + 3])
+                vel = np.array(self.data.qvel[dofadr : dofadr + 3])
                 speed = float(np.linalg.norm(vel))
                 positions.append(pos)
                 speeds.append(speed)

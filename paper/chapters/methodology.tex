@@ -1,0 +1,52 @@
+PHLOP contains $20{,}000$ rigid-body videos ($16{,}000$ train, $2{,}000$ val, $2{,}000$ test), rendered in MuJoCo~\cite{todorov2012mujoco} at $1024\times 768$ and 25\,FPS.
+% Each scene samples object shape (sphere, cube, cylinder, block), material (metal, wood, rubber, glass, plastic) from published density/friction/restitution ranges~\cite{ashby2018engineering,callister2020materials}, and initial pose and velocity.
+% Figure~\ref{fig:phlop_frames} shows two videos as ordered frame strips: an inelastic collision and a friction stop.
+Each scene samples object shape (sphere, cube, cylinder, block), material (metal, wood, rubber, glass, plastic) from published density/friction/restitution ranges~\cite{ashby2018engineering,callister2020materials}, and initial pose and velocity (Fig.~\ref{fig:phlop_frames}).
+
+
+Events are labeled automatically from simulation logs for every object and frame, in three levels that match Figure~\ref{fig:phlop_frames}: Level 1 is the category (\textit{Kinematic Events}, \textit{Interaction Events}, \textit{State Transitions}, \textit{Environmental Interactions}); Level 2 the event type (e.g.\ Collision, Motion Change); Level 3 the fine label (e.g.\ Highly Inelastic, Moving to Stopping).
+The same log entry can generate a coarse question (``was there a collision?'') or a fine one (``was it highly inelastic?''), and a model can be scored at any of the three levels.
+Collisions are graded by retained kinetic energy (\textit{elastic} / \textit{partially inelastic} / \textit{highly inelastic}).
+Detection is shape-aware: spheres receive rotational labels; cubes and blocks receive sliding-friction labels; cylinders switch by orientation (upright $=$ slide, on-side $=$ roll).
+
+\label{sec:splits}
+The three splits sample scenes under different settings (Table~\ref{tab:splits}): which shapes and materials are on offer, which sub-range is used within a material, how many objects a video holds, and where the camera may stand.
+Every test object is therefore made of a material that never appears in training, and \texttt{block} is a test-only shape.
+Questions name objects by colour and shape, so this shift is in hidden parameters (density, friction, restitution), not in appearance.
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{What each split samples.}
+Cells give the values a split draws from; \textit{objects per video} is the per-video range, \textit{camera elevation} the angle above the floor, \textit{placement} the arc around the scene.
+Test materials (glass, rubber) and the \texttt{block} shape never occur in training; where a material recurs its sub-range shifts (validation glass is soda-lime or borosilicate, test glass is lead).
+Cameras widen at test rather than move.
+Validation is the narrowest split, so early stopping cannot drift toward test conditions.}
+\label{tab:splits}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{18.5mm} p{17.5mm} p{18.5mm}@{}}
+\toprule
+Sampled from      & Train                & Val                & Test \\
+\midrule
+Shapes            & sphere, cube, cyl.   & sphere, cube       & cube, cyl., block \\
+Materials         & metal, wood, plastic & metal, wood, glass & glass, rubber \\
+Objects per video & 2--6                 & 2--5               & 3--7 \\
+Camera elevation  & $15$--$45^\circ$     & $35$--$60^\circ$   & $10$--$80^\circ$ \\
+Camera placement  & full circle          & front half         & full circle \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\label{sec:prompt-types}
+A template-based question generator builds questions from the logs (time of a state change, highest-friction object, collision count, energy loss, etc.), tagged \textit{easy} / \textit{medium} / \textit{hard} / \textit{very\_hard} by reasoning depth.
+$74\%$ are multiple choice (mostly four options; $11\%$ yes/no) and $26\%$ ask for a count, so chance is roughly $25$--$30\%$; a per-template majority-answer prior scores $42.8\%$, and the correct option sits in the first two positions $66\%$ of the time.
+The held-out test split has $25{,}436$ questions, $2{,}801$ of which are not answerable from a static viewpoint and are excluded from every score we report, leaving $22{,}635$.
+Each model receives 32 uniformly sampled frames plus the question, in two prompt settings: the objects' physical properties \emph{withheld} (pixels and question only) or \emph{given}, which lists the mass and friction coefficient of \emph{every} object, distractors included.
+Four templates ($2{,}877$ questions, $13\%$) ask directly for a listed value (Fig.~\ref{fig:phlop_frames}, IV), so \emph{given} is a text-reading upper bound on those items.
+
+\label{sec:curricula}
+We LoRA-fine-tune~\cite{hu2022lora} SmolVLM2-2.2B~\cite{marafioti2025smolvlm}, Qwen2-VL-2B~\cite{wang2024qwen2vl}, and InternVL3-2B~\cite{chen2024internvl,zhu2025internvl3exploringadvancedtraining}.
+% Four curricula~\cite{bengio2009curriculum} differ only in which of these difficulties are seen in training (\textit{Easy}, \textit{Easy+Med}, \textit{Hard}, \textit{All}); every checkpoint is tested on the same complete test set.
+Four curricula~\cite{bengio2009curriculum} differ only in which of these question difficulties are seen in training: \textit{E} (easy only), \textit{EM} (easy and medium), \textit{H} (hard only), and \textit{All} (every difficulty). Every checkpoint is tested on the same complete test set.
+LoRA is applied to the attention projections (rank $16$, $\alpha=16$; also the MLP for Qwen2-VL; rank $64$, $\alpha=128$ for InternVL3) with learning rate $10^{-4}$, cosine decay, effective batch $8$--$16$, and early stopping on validation loss.
+Each configuration is a single seed; we report the official evaluator's micro-averaged accuracy over the answerable questions.

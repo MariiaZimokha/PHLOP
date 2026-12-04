@@ -1,0 +1,18 @@
+{
+  "runs": [
+    {
+      "family": "qwen2vl",
+      "cfg": "full",
+      "use_physics": false,
+      "ckpt": "results/models_text_only_train/qwen2vl_full_no_physics",
+      "camera_mode": "static"
+    },
+    {
+      "family": "qwen2vl",
+      "cfg": "full",
+      "use_physics": true,
+      "ckpt": "results/models_text_only_train/qwen2vl_full_physics",
+      "camera_mode": "static"
+    }
+  ]
+}

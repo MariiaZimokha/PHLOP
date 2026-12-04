@@ -1,0 +1,24 @@
+[
+  {
+    "family": "qwen2vl",
+    "use_physics": false,
+    "published_video": 0.516,
+    "published_cond_t": 0.378,
+    "text_trained_video": 0.7051910757676165,
+    "text_trained_text": 0.6992268610558869,
+    "train_video_gap": -0.1891910757676165,
+    "test_video_gap": 0.005964214711729587,
+    "text_ceiling_gap": 0.32122686105588694
+  },
+  {
+    "family": "qwen2vl",
+    "use_physics": true,
+    "published_video": 0.64,
+    "published_cond_t": 0.498,
+    "text_trained_video": 0.7403136735144688,
+    "text_trained_text": 0.7704881820189972,
+    "train_video_gap": -0.10031367351446874,
+    "test_video_gap": -0.030174508504528408,
+    "text_ceiling_gap": 0.27248818201899716
+  }
+]

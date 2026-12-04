@@ -69,10 +69,11 @@ class Annotator:
             joint_name = f"obj{i}_free"
             joint_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, joint_name)
             adr = model.jnt_dofadr[joint_id]
+            qadr = model.jnt_qposadr[joint_id]
 
             velocity = data.qvel[adr : adr + 3].tolist()
             angular_velocity = data.qvel[adr + 3 : adr + 6].tolist()
-            position = data.qpos[adr : adr + 3].tolist()
+            position = data.qpos[qadr : qadr + 3].tolist()
 
             active_labels = []
 
@@ -81,7 +82,7 @@ class Annotator:
 
             current_lin_speed = np.linalg.norm(velocity)
             self.vel_history[object_id].append(current_lin_speed)
-            quat = data.qpos[adr + 3 : adr + 7]
+            quat = data.qpos[qadr + 3 : qadr + 7]
             rot_mat = np.zeros((3, 3))
             mujoco.mju_quat2Mat(rot_mat.ravel(), quat)
 

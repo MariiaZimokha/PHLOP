@@ -1,3 +1,5 @@
+% NOTE: the working ICASSP draft now lives in paper/main.tex
+% (chapters/ + appendix/). This file is the pre-split snapshot.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 % The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
@@ -43,8 +45,8 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
-\title{\textbf{PHLOP}: \textbf{P}hysics-Grounded \textbf{H}ierarchical \textbf{L}abels for \textbf{O}bject
-\textbf{P}roperties*\\
+\title{\textbf{PHLOP}: A Physics-Grounded Video Question-Answering Benchmark\\
+with Hierarchical Event Labels and Real-Valued Object Properties\\
 % {\footnotesize \textsuperscript{*}Note: Sub-titles are not captured in Xplore and
 % should not be used}
 % \thanks{Identify applicable funding agency here. If none, delete this.}
@@ -68,7 +70,7 @@ London, UK \\
 \maketitle
 
 \begin{abstract}
-Physical video--QA benchmarks often report high scores without separating visual dynamics from textual shortcuts. We introduce \textbf{PHLOP} (\textit{Physics-grounded Hierarchical Labels for Object Properties}), a controllable MuJoCo diagnostic that pairs rigid-body video with per-object, per-frame taxonomy labels and real-valued parameters (mass, friction, elasticity). Factor-disjoint train/val/test splits and difficulty-graded questions support curriculum-style probing of open video--language models. Zero-shot accuracy is near chance; LoRA fine-tuning raises scores substantially, and textual physics hints help unevenly across models. Critically, several templates remain solvable from the question text alone, so we frame PHLOP as a \emph{leak-auditable curriculum and cue-sensitivity diagnostic}: what a researcher learns is how models adapt under curricula and non-visual cues on a fully attributed physics substrate---not that high accuracy equals grounded Newtonian understanding. The open generator, labels, and question typology make shortcut solvability measurable rather than hidden.
+Benchmarks for physical video reasoning rarely combine three properties at once: per-frame, taxonomy-structured event labels; real-valued physical parameters; and train/test splits that vary generative factors disjointly. We introduce \textbf{PHLOP} (\textit{Physics-grounded Hierarchical Labels for Object Properties}), a video question-answering benchmark that provides all three. PHLOP uses the MuJoCo physics engine to render rigid-body scenes annotated with per-object, per-frame hierarchical event labels and real-valued attributes (mass, friction, elasticity, velocity), and pairs each video with difficulty-graded questions generated from an open, inspectable template set; an accompanying generator makes both scenes and questions reproducible. Train/validation/test regions of the scene-parameter space are deliberately disjoint, rewarding generalization over memorization. Using PHLOP we provide fine-tuning baselines for three open video--language models (SmolVLM2, Qwen2-VL, InternVL3): zero-shot accuracy is near chance, LoRA fine-tuning raises it substantially, and the effect of textual physics hints is model-dependent. Finally, a text-only ablation---re-evaluating each model with the video removed---shows that some question templates are solvable from text alone; we quantify this, report a leak-filtered ``video-required'' accuracy, and flag the affected templates for repair in future releases. We release the generator, videos, taxonomy annotations, question templates, and training and evaluation code.
 \end{abstract}
 
 
@@ -92,6 +94,7 @@ Capabilities: \textit{Counterfactual Dynamics} $=$ engine re-simulation under in
 \textit{Per-frame Taxonomy} $=$ object-level event labels in a formal hierarchy at every frame.
 Bold marks denser support on that row, not overall superiority.
 \cmark = fully supported, \warn = partially supported, \xmark = not supported.
+Coding reflects each benchmark's \emph{primary emphasis} and is necessarily a simplification; several cells are debatable---e.g., Physion++~\cite{tung2023physion++} does vary continuous physical properties, and ComPhy's~\cite{chen2022comphy} intervention-based counterfactuals are arguably stronger than PHLOP's verbal ones (Section~\ref{sec:threats}). We therefore read the table as indicating where PHLOP adds density, not as a ranking.
 }
 \begin{tabular}{p{5.1cm}cccccccc}
 \toprule
@@ -136,20 +139,20 @@ COMPHY~\cite{chen2022comphy} supports compositional interventions (including eng
 Physion++~\cite{tung2023physion++} varies properties and scene diversity yet lacks per-frame, taxonomy-structured event labels for fine-grained diagnosis.
 What is missing is a substrate that is simultaneously (i)~controllable and attributed (real-valued parameters + per-frame labels), (ii)~split for domain shift, and (iii)~explicit about which questions can be solved without video.
 
-We introduce \textbf{PHLOP} (Physics-Grounded Hierarchical Labels for Object Properties) to fill that niche.
-PHLOP is not offered as a claim that fine-tuned VLMs ``understand Newtonian physics.''
-It is a \textbf{leak-auditable diagnostic}: a MuJoCo-generated video--QA suite where every answer is tied to simulation logs, every event label sits in a hierarchical taxonomy, and question templates can be partitioned into video-required vs.\ video-optional types (Section~\ref{sec:threats}).
-A researcher using PHLOP can therefore ask---and, with a text-only ablation, quantify---how much of a model's score comes from curricula, physics-hint text, or the question stem itself, rather than from watching the scene.
-That is the value proposition beyond prior benchmarks.
+We introduce \textbf{PHLOP} (Physics-Grounded Hierarchical Labels for Object Properties), a physics-grounded benchmark for training and evaluating video--language models on object properties.
+Every scene is generated in MuJoCo with real-valued physical parameters, every answer is tied to simulation logs, and every event label sits in a hierarchical taxonomy, over factor-disjoint train/val/test splits designed to reward generalization rather than memorization.
+On top of this substrate we run a curriculum-style training study---LoRA fine-tuning of three open VLMs under graded difficulty and optional physics hints---to characterize how current open models adapt to attributed physical video.
+Because high accuracy on automatically generated QA can reflect textual shortcuts rather than grounded dynamics, we also ship a \textbf{text-only diagnostic}: we re-run each checkpoint with the video replaced by blank frames to measure how much of a score depends on watching the scene, and report a leak-filtered ``video-required'' accuracy alongside the raw numbers.
+We present this diagnostic as a caution that travels with the benchmark and a foundation for follow-up work, not as the paper's central claim.
 
 Our contributions are:
 \begin{itemize}
 
-\item \textbf{Attributed physics substrate:} MuJoCo videos with per-object, per-frame taxonomy labels, real-valued attributes (mass, friction, elasticity, velocity), and an open generator for reproducible scenes.
+\item \textbf{An attributed physics benchmark:} MuJoCo videos with per-object, per-frame taxonomy labels, real-valued attributes (mass, friction, elasticity, velocity), and an open generator for reproducible scenes.
 
-\item \textbf{Factor-disjoint splits and graded QA:} Train/val/test regions of the scene-parameter space are deliberately disjoint; questions are tagged by intended reasoning depth for curriculum-style analysis.
+\item \textbf{Factor-disjoint splits and a curriculum training study:} deliberately disjoint train/val/test regions of the scene-parameter space and difficulty-graded questions, with zero-shot and LoRA results for three open VLMs under four difficulty curricula and two prompting settings (with/without textual physics hints).
 
-\item \textbf{Curriculum and cue diagnostic:} Zero-shot and LoRA studies on three open VLMs under four difficulty curricula and two prompting settings (with/without textual physics hints), interpreted as adaptation and cue sensitivity on PHLOP---with explicit disclosure of text-solvable templates rather than a claim of grounded understanding.
+\item \textbf{A text-only diagnostic and leak-filtered metric:} a simple, benchmark-agnostic ablation (Section~\ref{sec:cond-t}) that quantifies how much of each score survives with the pixels removed, together with a ``video-required'' accuracy (Section~\ref{sec:leak-filtered}) that excludes an always-correct unanswerable bucket and empirically text-solvable templates---so that shortcut solvability is disclosed rather than hidden.
 
 \end{itemize}
 
@@ -179,13 +182,13 @@ ComPhy \cite{chen2022comphy} expands the scope to more complex 3D multi-object d
 
 Physion++ \cite{tung2023physion++} further extends these approaches, introducing complex interactions and scene diversity by varying object properties (e.g., size, shape, density) and simulation types (rigid, fluid, deformable). It focuses on high-level prediction tasks (e.g., ``Will the object fall off the table?'') rather than detailed physical analysis, and lacks structured semantic grounding of events or per-frame physical state labels \cite{tung2023physion++}. 
 
-Recent approaches like SuperCLEVR~\cite{superclevr2024} and PhysGen~\cite{physgen2024} explore procedural video generation and physics-based prediction, but do not provide per-frame, object-level semantic labels as PHLOP does. InfLevel~\cite{piloto2022infant} measures model surprise under physically implausible conditions (e.g., gravity violation), offering developmental psychology-inspired diagnostics but not per-object tracking.
+Recent approaches like SuperCLEVR~\cite{superclevr2024} and PhysGen~\cite{physgen2024} explore procedural video generation and physics-based prediction, but do not provide per-frame, object-level semantic labels as PHLOP does. InfLevel~\cite{weihs2022inflevel} measures model surprise under physically implausible conditions (e.g., gravity violation), offering developmental psychology-inspired diagnostics but not per-object tracking.
 
 
 ContPhy \cite{zhang2024contphy} proposes attribute-based scene analysis (e.g., object softness or size) in physically consistent environments. While this supports high-level reasoning, it does not offer per-frame semantic annotations. Hofherr et al.~\cite{hofherr2023neural} explore real-valued parameter estimation using neural implicit functions, and Liu et al.~\cite{physicsinverse2024} frame physical parameter estimation as an inverse-graphics problem. Both works highlight the need for interpretable, structured metadata like that in PHLOP.
 
 \subsection{Video Reasoning Datasets}
-Some datasets approach physical reasoning as part of general video understanding. CATER \cite{girdhar2019cater} focuses on object permanence and spatial tracking under occlusion, but uses simple 3D object shuffles without realistic physics. AGQA \cite{grunde2021agqa} scales video QA to real-world scenes, asking about action sequences and object interactions, but relies on high-level semantic cues rather than low-level physical simulation. While these datasets advance multi-modal understanding, they are not designed to explore questions requiring physical causality, material properties, or dynamical system behavior.
+Some datasets approach physical reasoning as part of general video understanding. CATER \cite{girdhar2019cater} focuses on object permanence and spatial tracking under occlusion, but uses simple 3D object shuffles without realistic physics. AGQA \cite{grunde2021agqa} scales video QA to real-world scenes, asking about action sequences and object interactions, but relies on high-level semantic cues rather than low-level physical simulation. These datasets target general video and action understanding, not the physical causality, material properties, or dynamical behavior that PHLOP is built to probe.
 
 
 % Some datasets approach physical reasoning as part of general video understanding. 
@@ -674,14 +677,14 @@ Each curriculum is run under the two prompting settings of Section~\ref{sec:prom
 \section{Results}
 \label{sec:finetune-results}
 
-We report accuracy exactly as produced by the official PHLOP evaluator on the held-out \textsc{test} split. For every model we compare five conditions---the non-fine-tuned \emph{zero-shot} baseline plus the four LoRA curricula of Table~\ref{tab:ftconfig} (\textit{easy}, \textit{easy+medium}, \textit{hard}, and \textit{full}/all-tasks)---each under the two prompting settings of Section~\ref{sec:prompt-types} (no physics hint / physics-augmented). Beyond a single overall score, the evaluator also reports accuracy separately for each \emph{test-question difficulty} (Easy, Medium, Hard, Very hard). We treat these results as a \textbf{curriculum- and cue-sensitivity diagnostic}: they show how VLMs adapt to PHLOP under LoRA and textual hints, not that high scores imply grounded Newtonian understanding (Section~\ref{sec:threats}).
+We report accuracy exactly as produced by the official PHLOP evaluator on the held-out \textsc{test} split. For every model we compare five conditions---the non-fine-tuned \emph{zero-shot} baseline plus the four LoRA curricula of Table~\ref{tab:ftconfig} (\textit{easy}, \textit{easy+medium}, \textit{hard}, and \textit{full}/all-tasks)---each under the two prompting settings of Section~\ref{sec:prompt-types} (no physics hint / physics-augmented). Beyond a single overall score, the evaluator also reports accuracy separately for each \emph{test-question difficulty} (Easy, Medium, Hard, Very hard). We read these results as a measure of how VLMs adapt to PHLOP under LoRA and textual hints, not as proof of grounded Newtonian understanding (Section~\ref{sec:threats}). To keep the scores interpretable, we complement them with the text-only diagnostic of Section~\ref{sec:cond-t} and the leak-filtered accuracy of Section~\ref{sec:leak-filtered}, which quantify how much of each number reflects visual reasoning rather than text.
 
 \paragraph{Static-camera caveat.}
 All experiments use the \texttt{static} (fixed-viewpoint) render, so the difficulty ablation is a like-for-like comparison under one camera. A side effect is that a fraction of questions ($\approx 11\%$) refer to an object or event that the fixed viewpoint does not capture---off-screen or behind an occluder---making them effectively unanswerable from the static view. These items remain in the reported overall accuracy; we do not recompute a filtered metric here. Rendering the same scenes with the \texttt{moving} (orbiting) camera would recover many of these cases and is left to future work.
 
 \subsection{Overall Model Performance}
 
-Table~\ref{tab:finetune-ablation} reports overall accuracy for all three models across the five conditions and both prompting settings, and Figure~\ref{fig:overall-heatmap} shows the complete picture broken down by test-question difficulty. Three findings stand out. First, \textbf{zero-shot accuracy is weak}: without fine-tuning, the models score between $17.8\%$ and $32.9\%$ overall---at or near chance for the multiple-choice format---confirming that off-the-shelf VLMs do not solve PHLOP. Second, \textbf{LoRA fine-tuning raises accuracy substantially}: the best configuration reaches $91.2\%$ for InternVL3, $88.3\%$ for SmolVLM, and $64.0\%$ for the more brittle Qwen2-VL. Third, the \textbf{best curriculum is model-dependent}: SmolVLM peaks under the all-tasks (\textit{full}) curriculum, whereas InternVL3 and Qwen2-VL peak marginally under \textit{easy+medium} ($92.0\%$ and $68.2\%$ with hints), with \textit{full} a close second. The difficulty breakdown in Figure~\ref{fig:overall-heatmap} also reveals a pattern that cautions against over-interpreting ceiling scores: after fine-tuning, the \emph{Hard} and \emph{Very hard} tiers are often answered at near-ceiling accuracy (InternVL3 exceeds $99\%$ on \emph{Hard} and reaches $100\%$ on \emph{Very hard}), while the \emph{Easy} tier lags (e.g.\ $71.7\%$ for InternVL3 without hints). Human-oriented \emph{difficulty} labels (intended reasoning depth) therefore do not track empirical model difficulty. Near-ceiling performance on the hardest-labelled tiers is consistent with \textbf{template learning}---several hard templates can be answered from the question text alone (Section~\ref{sec:threats})---whereas some ``easy'' perception and counting questions remain visually challenging.
+Table~\ref{tab:finetune-ablation} reports overall accuracy for all three models across the five conditions and both prompting settings, and Figure~\ref{fig:overall-heatmap} shows the complete picture broken down by test-question difficulty. Three findings stand out. First, \textbf{zero-shot accuracy is weak}: without fine-tuning, the models score between $17.8\%$ and $32.9\%$ overall---at or near chance for the multiple-choice format---confirming that off-the-shelf VLMs do not solve PHLOP. Second, \textbf{LoRA fine-tuning raises accuracy substantially}: with physics hints, the all-tasks (\textit{full}) curriculum---the checkpoint we carry into the ablations of Sections~\ref{sec:cond-t} and~\ref{sec:leak-filtered}---reaches $91.2\%$ for InternVL3, $88.3\%$ for SmolVLM, and $64.0\%$ for the more brittle Qwen2-VL. Third, the \textbf{best curriculum is model-dependent}: SmolVLM peaks under the all-tasks (\textit{full}) curriculum, whereas InternVL3 and Qwen2-VL peak marginally under \textit{easy+medium} ($92.0\%$ and $68.2\%$ with hints), with \textit{full} a close second. The difficulty breakdown in Figure~\ref{fig:overall-heatmap} also reveals a pattern that cautions against over-interpreting ceiling scores: after fine-tuning, the \emph{Hard} and \emph{Very hard} tiers are often answered at near-ceiling accuracy (InternVL3 exceeds $99\%$ on \emph{Hard} and reaches $100\%$ on \emph{Very hard}), while the \emph{Easy} tier lags (e.g.\ $71.7\%$ for InternVL3 without hints). Human-oriented \emph{difficulty} labels (intended reasoning depth) therefore do not track empirical model difficulty. Near-ceiling performance on the hardest-labelled tiers is consistent with \textbf{template learning}---several hard templates can be answered from the question text alone (Section~\ref{sec:threats})---whereas some ``easy'' perception and counting questions remain visually challenging.
 
 \begin{table*}[t]
 \centering
@@ -709,21 +712,21 @@ Model & Physics hint & Baseline & Easy & Easy+Med & Hard & Full \\
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.95\textwidth]{heatmap_absolute_accuracy.pdf}
-    \caption{\textbf{Fine-tuning accuracy across task difficulty} (official evaluator, \% correct; higher is better). Rows are curricula (baseline plus the four training sets); columns are the overall score and the four test-question difficulty tiers; the left block is physics-augmented, the right block no-physics. Near-ceiling Hard/Very-hard scores after fine-tuning should be read alongside the template-learning caveat in Section~\ref{sec:threats}.}
+    \caption{\textbf{Fine-tuning accuracy across task difficulty} (official evaluator, \% correct; higher is better). Each block is one model; rows are curricula (baseline plus the four training sets); columns are the overall score, the four test-question difficulty tiers, and the degenerate \texttt{unknown}/unanswerable bucket (dotted); the left block is physics-augmented, the right block no-physics. \texttt{Unknown} (${\approx}11\%$ of items) is scored correct in every condition, so we show it explicitly: the \emph{Overall} column is the official evaluator score and equals the count-weighted mean across all five buckets (including \texttt{unknown}), whereas answerable accuracy excludes it (Section~\ref{sec:leak-filtered}). Near-ceiling Hard/Very-hard scores after fine-tuning should be read alongside the template-learning caveat in Section~\ref{sec:threats}.}
     \label{fig:overall-heatmap}
 \end{figure*}
 
 
 \subsection{Curriculum Dependence}
 
-Since every model is tested on the same test set and the curricula differ only in their \emph{training} difficulties, Figures~\ref{fig:radar-permodel} and~\ref{fig:radar-macro} show how the choice of training difficulties reshapes accuracy across the difficulty tiers. Training on \emph{all} tasks (\textit{full}) gives the broadest coverage: its polygon is outermost or tied on nearly every axis for every model, and it dominates especially on the \emph{Hard} and \emph{Very hard} tiers. Narrow curricula transfer unevenly. A model trained only on \textit{hard} questions becomes excellent on the \emph{Hard} tier (e.g.\ SmolVLM $97.8\%$, Qwen2-VL $98.0\%$) but collapses on \emph{Medium} and \emph{Very hard}, so its overall score is mediocre. Conversely, \textit{easy+medium} is a strong all-rounder---for InternVL3 and Qwen2-VL it slightly edges \textit{full} overall---because the bulk of the test set falls in the easier tiers. The models also differ in robustness. InternVL3 generalizes well even from a narrow slice (trained only on \textit{hard}, it still reaches $84.4\%$ overall without hints). Qwen2-VL is the most fragile: trained on \textit{easy} only without hints it scores just $20.0\%$ overall---below its own $22.6\%$ baseline---so a too-narrow curriculum can actively hurt a weak backbone. Averaged over the three models (Figure~\ref{fig:radar-macro}), the ordering is clear and consistent: \textit{full} $\gtrsim$ \textit{easy+medium} $>$ \textit{hard} $>$ \textit{easy} $\gg$ baseline.
+Since every model is tested on the same test set and the curricula differ only in their \emph{training} difficulties, Figures~\ref{fig:radar-permodel} and~\ref{fig:radar-macro} show how the choice of training difficulties reshapes accuracy across the difficulty tiers. Training on \emph{all} tasks (\textit{full}) gives the broadest coverage: its polygon is outermost or tied on nearly every axis for every model, and it dominates especially on the \emph{Hard} and \emph{Very hard} tiers. Narrow curricula transfer unevenly. A model trained only on \textit{hard} questions can become excellent on the \emph{Hard} tier (e.g.\ SmolVLM reaches $97.8\%$ there) but collapses on \emph{Medium} and \emph{Very hard} (both $\le\!47\%$), so its overall score is mediocre. Conversely, \textit{easy+medium} is a strong all-rounder---for InternVL3 and Qwen2-VL it slightly edges \textit{full} overall---because the bulk of the test set falls in the easier tiers. The models also differ in robustness. InternVL3 generalizes well even from a narrow slice (trained only on \textit{hard}, it still reaches $84.4\%$ overall without hints). Qwen2-VL is the most fragile: trained on \textit{easy} only without hints it scores just $20.0\%$ overall---below its own $22.6\%$ baseline---so a too-narrow curriculum can actively hurt a weak backbone. Averaged over the three models (Figure~\ref{fig:radar-macro}), the ordering is clear and consistent: \textit{full} $\gtrsim$ \textit{easy+medium} $>$ \textit{hard} $>$ \textit{easy} $\gg$ baseline.
 
 
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.98\textwidth]{radar_finetuning_comparison_with_physics.pdf}
-    \caption{\textbf{Per-model accuracy by difficulty (physics-augmented).} Each panel is one model; the axes are the overall score and the four difficulty tiers; each polygon is a training curriculum. Training on all tasks (green) gives the broadest coverage. The no-physics version is in Figure~\ref{fig:radar-permodel-nophys}.}
+    \caption{\textbf{Per-model accuracy by difficulty (physics-augmented).} Each panel is one model; the axes are the overall score, the four difficulty tiers, and the always-correct \texttt{unknown} bucket (which reaches the outer ring in every condition); each polygon is a training curriculum. Training on all tasks (green) gives the broadest coverage. The no-physics version is in Figure~\ref{fig:radar-permodel-nophys}.}
     \label{fig:radar-permodel}
 \end{figure*}
 
@@ -769,6 +772,52 @@ Finally, Figure~\ref{fig:consistency} summarizes how much the three backbones ag
 \end{figure*}
 
 
+\subsection{Text-Only Ablation (Cond-T)}
+\label{sec:cond-t}
+
+To measure how much of the fine-tuned accuracy actually depends on watching the scene, we re-evaluate the \emph{same} checkpoints on the \emph{same} \textsc{test} questions with the video replaced by blank frames and a text-only prompt---condition \textbf{Cond-T}; the standard with-video setting is \textbf{Cond-V}. Table~\ref{tab:cond_t} reports both using the same official evaluator as Table~\ref{tab:finetune-ablation}, together with the video's marginal contribution $\Delta=\text{Cond-V}-\text{Cond-T}$ and the fraction of the score that survives with the pixels removed, $\text{Cond-T}/\text{Cond-V}$. (The degenerate \texttt{unknown} bucket is scored correct in every condition, so it shifts Cond-V and Cond-T together and cancels in $\Delta$; Appendix~\ref{app:cond-t} repeats everything with it removed and reaches the same conclusions.)
+
+The result is a substantial shortcut whose \emph{size tracks the headline accuracy in the wrong direction}: the strongest-looking model leaks the most. InternVL3---the top scorer in Table~\ref{tab:finetune-ablation} at $91.2\%$---still answers $72.6\%$ (no hint) and $84.9\%$ (with hint) of the \textsc{test} set with the video replaced by blank frames, i.e.\ it retains $86\%$ and $93\%$ of its with-video accuracy without watching anything. The video contributes only $\Delta\!=\!11.6$ and $6.3$ points on top of an already near-ceiling text-only baseline. Qwen2-VL is similarly text-driven ($73$--$78\%$ of its score recovered with no video), and even SmolVLM---where the video matters most---still gives up $44.0\%$/$38.9\%$ text-only ($44$--$52\%$ of its Cond-V score). Zero-shot \emph{base} models, by contrast, sit near chance in both conditions, so $\Delta$ is small and occasionally negative (for Qwen2-VL with hints the blank-video prompt even edges out the video), consistent with a base model that is not yet using the frames. The ordering is the paper's central caution made quantitative: LoRA fine-tuning on PHLOP largely teaches a template-to-answer mapping, and the model that fits it best is the least reliant on pixels.
+
+Physics hints widen the leak for the two models that rely on them: text-only accuracy \emph{rises} by $+12.3$ points for InternVL3 ($72.6\%\!\to\!84.9\%$) and $+12.0$ points for Qwen2-VL ($37.8\%\!\to\!49.8\%$) when the hint is added with \emph{no video at all}---direct evidence that for many items the hint, not the scene, carries the answer. SmolVLM shows the opposite, smaller sign ($-5.1$ points), so its hint gain in Table~\ref{tab:finetune-ablation} is not a pure text shortcut. This sharpens the ``suggestive of text reliance'' reading of Section~\ref{sec:finetune-results} into a measured effect for two of three backbones.
+
+The leak is concentrated in identifiable templates, and \emph{which} templates leak is model-specific (full per-template breakdown in Appendix~\ref{app:cond-t}, Table~\ref{tab:cond_t_pertype}). Fourteen of the $25$ scored templates are text-solvable on average ($\ge\!0.50$ Cond-T with hints), spanning verbal counterfactuals (\texttt{friction\_scaling}, \texttt{velocity\_scaling}), number-in-stem items (\texttt{mass\_ratio}, \texttt{property\_competition}), textbook prompts (\texttt{newtons\_second\_law}), and causal chains (\texttt{four\_hop\_causation}, \texttt{indirect\_causation}); \texttt{direction\_reversal} ($\approx\!0.90$) and \texttt{collision\_presence} ($\approx\!0.72$) leak for all three models. InternVL3 is the extreme case, reaching Cond-T $=\!1.00$ on eleven templates. Crucially, though, the ablation is not degenerate: on purely perceptual templates the text-only score collapses for the models that actually use the video---\texttt{relative\_velocity\_magnitude} and \texttt{relative\_velocity\_decision} drop to $\le\!5\%$ for SmolVLM and Qwen2-VL---so Cond-T is measuring genuine reliance, and even InternVL3 retains a residual (albeit smaller) video contribution on exactly these types. A leak-filtered, per-template score should therefore be read alongside the aggregate (Section~\ref{sec:threats}).\footnote{An earlier InternVL3 Cond-T pass was discarded after an audit found the LoRA adapter had silently failed to attach (running base weights); the numbers here are from a re-run with a loader that verifies non-zero adapter deltas.}
+
+Two controls in Table~\ref{tab:cond_t} guard the interpretation. First, the \emph{base} rows show that off-the-shelf checkpoints are near chance in \emph{both} conditions ($\text{Cond-T}\!\approx\!\text{Cond-V}$, both low), so the shortcut is \textbf{not} an inherited language prior: it \emph{emerges from fine-tuning}. LoRA on PHLOP installs a template-to-answer mapping that the pre-trained model did not have---which locates the problem in the benchmark's templates and training signal, precisely where a dataset paper should own it. Second, the leak magnitude appears to track the \textbf{language backbone}. All three VLMs pair a similarly sized ($\sim\!1.5$--$1.7$B) language model with a different vision stack: SmolVLM2-2.2B uses the efficiency-oriented SmolLM2 LM, whereas Qwen2-VL-2B and InternVL3-2B use the stronger, math- and text-heavy Qwen2 and Qwen2.5 LMs (InternVL3 additionally with native multimodal pre-training). The leak ordering---InternVL3 $>$ Qwen2-VL $>$ SmolVLM---follows backbone reasoning strength: a better text reasoner is better at recovering the answer from the stem and hints, so the same capacity that tops the leaderboard (Table~\ref{tab:finetune-ablation}) also maximizes the text shortcut, while the weakest LM is forced to rely most on pixels. We present this as an interpretation rather than a causal claim: we do not hold the vision encoder fixed while swapping the LM, so backbone strength is a confound we flag but do not isolate (Section~\ref{sec:threats}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{No-video ablation on the \textsc{test} split.} \textbf{Cond-V} is standard with-video accuracy; \textbf{Cond-T} replaces the video with blank frames and a text-only prompt (same questions, same checkpoints). $\Delta=\text{Cond-V}-\text{Cond-T}$ is the marginal contribution of the video; $\%V=\text{Cond-T}/\text{Cond-V}$ is the fraction of the score recoverable with no video. Values (\%) use the \emph{same} official evaluator as Table~\ref{tab:finetune-ablation} (the Cond-V column reproduces its overall scores exactly); the \texttt{unknown} bucket is trivially correct in every condition, so it inflates Cond-V and Cond-T equally and cancels in $\Delta$ (App.~\ref{app:cond-t} repeats the analysis with it removed---same conclusions). $\%V$ is shown only for the fine-tuned rows (base models are near chance in both conditions, so the ratio is uninformative). High Cond-T---especially with physics hints---indicates answers recoverable from the question text and cues rather than visual dynamics; the highest-accuracy model (InternVL3) is the most text-solvable.}
+\label{tab:cond_t}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{3}{c}{No hint} & \multicolumn{3}{c}{With hint} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Model & Tuning & Cond-V & Cond-T & $\%V$ & Cond-V & Cond-T & $\%V$ \\
+\midrule
+\multirow{2}{*}{SmolVLM}   & base & 32.9 & 30.0 & -- & 32.9 & 29.5 & -- \\
+                           & full & 84.4 & 44.0 & 52 & 88.3 & 38.9 & 44 \\
+\midrule
+\multirow{2}{*}{Qwen2-VL}  & base & 22.6 & 19.1 & -- & 17.8 & 24.8 & -- \\
+                           & full & 51.6 & 37.8 & 73 & 64.0 & 49.8 & 78 \\
+\midrule
+\multirow{2}{*}{InternVL3} & base & 24.0 & 17.8 & -- & 22.7 & 20.4 & -- \\
+                           & full & 84.2 & 72.6 & 86 & 91.2 & 84.9 & 93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Answerable Accuracy}
+\label{sec:leak-filtered}
+
+The overall scores of Table~\ref{tab:finetune-ablation} follow the official evaluator, which counts a degenerate \texttt{unknown} bucket---$2{,}801$ statically-unanswerable items ($11.0\%$) that are scored correct in every condition (base, fine-tuned, and even text-only). Excluding it leaves $22{,}635$ \emph{answerable} questions and lowers each score by an amount that is larger for weaker models: InternVL3 $91.2\!\to\!90.1$ ($-1.1$), SmolVLM $88.3\!\to\!86.9$ ($-1.4$), and Qwen2-VL $64.0\!\to\!59.6$ ($-4.4$) with hints. We therefore report \emph{answerable} accuracy as the honest headline alongside the official number.
+
+A finer, leak-filtered ``video-required'' breakdown---which additionally excludes the $14$ templates found text-solvable on average in Section~\ref{sec:cond-t}, leaving $12{,}859$ questions whose answers should depend on the pixels---is given in Appendix~\ref{app:leak-filtered}. It falls substantially further (e.g.\ Qwen2-VL to $36.1\%$, InternVL3 to $87.6\%$ with hints), a reminder that even answerable accuracy is an upper bound on genuine visual physical reasoning and that the per-template Cond-V/Cond-T pair of Appendix~\ref{app:cond-t} is the most faithful reading.
+
+
 \section{Limitations and Future Work}
 
 PHLOP currently supports rigid-body dynamics with detailed rule-based annotations. Future extensions should explore deformable bodies, fluid interactions, and differentiable physics engines, broadening the benchmark's scope and realism~\cite{tung2023physion++}.
@@ -782,7 +831,7 @@ We state these threats explicitly so that the reported accuracies are not over-r
 
 \begin{itemize}
     \item \textbf{Answer-leaking and video-optional templates.}
-    Several automatically generated types can be solved with little or no visual dynamics: e.g., \texttt{momentum\_conservation} embeds the momentum ratio in the question stem; \texttt{newtons\_second\_law} is a textbook prompt independent of the video; \texttt{property\_competition} pastes numeric mass and friction into the stem. Near-ceiling accuracy on Hard/Very-hard tiers after fine-tuning is therefore consistent with template learning. A text-only (no-video) ablation and a leak-filtered evaluation are left to future work and are \emph{not} claimed here.
+    Several automatically generated types can be solved with little or no visual dynamics: e.g., \texttt{momentum\_conservation} embeds the momentum ratio in the question stem; \texttt{newtons\_second\_law} is a textbook prompt independent of the video; \texttt{property\_competition} pastes numeric mass and friction into the stem. Near-ceiling accuracy on Hard/Very-hard tiers after fine-tuning is therefore consistent with template learning. We quantify this with the text-only ablation of Section~\ref{sec:cond-t}: blank-video (Cond-T) prompts recover $86$--$93\%$ of InternVL3's, $73$--$78\%$ of Qwen2-VL's, and $44$--$52\%$ of SmolVLM's with-video accuracy, and physics hints raise the text-only score by $+12.3$ points (InternVL3) and $+12.0$ points (Qwen2-VL). Strikingly, the highest-accuracy model is the most text-solvable, so headline accuracy overstates visual reasoning. The specific leaking templates are model-specific (Section~\ref{sec:cond-t}), so aggregate scores should be read together with a leak-filtered, per-template breakdown.
 
     \item \textbf{Verbal counterfactuals, not re-simulation.}
     PHLOP's ``counterfactual'' items are formula- or direction-of-change prompts (e.g., friction/velocity scaling), not engine interventions that remove an object and re-simulate as in ComPhy~\cite{chen2022comphy}.
@@ -792,6 +841,9 @@ We state these threats explicitly so that the reported accuracies are not over-r
 
     \item \textbf{Single-seed LoRA and limited model pool.}
     Each configuration is trained once with parameter-efficient adaptation on three small open VLMs; we report point estimates without seed variance, and we do not evaluate closed SOTA video--language models or a human baseline.
+
+    \item \textbf{Backbone-dependent leakage (uncontrolled confound).}
+    The magnitude of text-only solvability appears to track the strength of the language backbone (SmolLM2 $<$ Qwen2 $<$ Qwen2.5; Section~\ref{sec:cond-t}). Because we do not hold the vision encoder fixed while swapping the language model (or vice versa), we cannot causally attribute leakage to a specific component, and Cond-T numbers should be compared across our three checkpoints rather than read as an absolute property of an architecture. Backbone- and modality-controlled ablations are future work.
 
     \item \textbf{Confounded OOD split.}
     Train and test differ simultaneously in shapes, materials, object counts, cameras, collision modes, and floors, so failures cannot be attributed to a single factor. Factor-wise leave-one-out ablations are future work.
@@ -803,7 +855,12 @@ We state these threats explicitly so that the reported accuracies are not over-r
     The $25{,}436$-question \textsc{test} split spans $26$ templates but is heavily skewed: a degenerate \texttt{unknown} bucket accounts for $2{,}801$ items ($11.0\%$; $22{,}635$ remain after excluding it), and among those remaining templates the five most frequent still cover $43.6\%$ of questions. The long tail is correspondingly sparse---templates such as \texttt{event\_sequence} and \texttt{property\_competition} contribute fewer than $60$ items each ($<0.3\%$). Because difficulty tiers are also unevenly populated, a micro-averaged overall accuracy can be dominated by a handful of high-frequency, low-depth categories; we therefore recommend reading the per-template breakdown alongside the aggregate.
 \end{itemize}
 
-Addressing these threats---text-only and leak-filtered evals, human baselines, multi-seed runs, factor-wise OOD probes, and rebuilt hard-tier questions that require video evidence---is the natural next step for strengthening PHLOP as a physics-reasoning benchmark.
+Addressing these threats---text-only and leak-filtered evals, human baselines, multi-seed runs, factor-wise OOD probes, and rebuilt hard-tier questions that require video evidence---is the natural next step for strengthening PHLOP as a physics-reasoning benchmark. In particular, a systematic leak audit and a repaired, video-required template set are planned as follow-up work; the text-only ablation of Section~\ref{sec:cond-t} is the first step of that agenda and is reported here so that the current release's numbers are not over-read.
+
+
+\section{Conclusion}
+
+We presented PHLOP, a physics-grounded benchmark that pairs MuJoCo-rendered rigid-body video with real-valued physical parameters, per-object per-frame taxonomy labels, and difficulty-graded questions over factor-disjoint splits, together with a curriculum-style training study of three open VLMs. Zero-shot models sit near chance, LoRA fine-tuning improves them substantially, and textual physics hints help unevenly---a first characterization of how current open models adapt to attributed physical video. To keep these scores honest we ship a text-only diagnostic and a leak-filtered ``video-required'' metric; these reveal that a nontrivial and model-dependent fraction of accuracy survives with the pixels removed, which we flag as a caution for readers and a concrete target for the next iteration of the benchmark rather than as this paper's central claim. We release the scene generator, taxonomy labels, question typology with per-template validity flags, and the training and evaluation code, and we see harder video-required templates, engine-level counterfactuals, human baselines, and multi-seed training as the natural follow-up work.
 
 
 
@@ -1039,6 +1096,105 @@ For completeness, Figures~\ref{fig:radar-permodel-nophys} and~\ref{fig:radar-mac
     \caption{\textbf{Macro-average across models (no physics hints).} Companion to Figure~\ref{fig:radar-macro}.}
     \label{fig:radar-macro-nophys}
 \end{figure}
+
+
+\section{Text-Only Ablation Details}
+\label{app:cond-t}
+
+This appendix supports the text-only ablation of Section~\ref{sec:cond-t}. Table~\ref{tab:cond_t_exunk} repeats the main Cond-V/Cond-T comparison with the degenerate \texttt{unknown} bucket \emph{removed} (the main-text Table~\ref{tab:cond_t} follows the official evaluator and includes it). Because \texttt{unknown} is scored correct in every condition, removing it lowers all absolute accuracies but leaves the story intact: fine-tuned InternVL3 still recovers $84$--$92\%$ of its with-video score without any video, Qwen2-VL $66$--$73\%$, and SmolVLM $36$--$45\%$, and the physics-hint text-only gains persist ($+13.5$ points for Qwen2-VL, $+13.8$ for InternVL3). Table~\ref{tab:cond_t_pertype} gives the full per-template Cond-T breakdown for the fine-tuned models (per-template accuracy does not involve the \texttt{unknown} bucket and is thus basis-independent).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Cond-V vs.\ Cond-T excluding the \texttt{unknown} bucket} (robustness check for Table~\ref{tab:cond_t}). $\%V=\text{Cond-T}/\text{Cond-V}$ for the fine-tuned rows. Conclusions match the main text.}
+\label{tab:cond_t_exunk}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{3}{c}{No hint} & \multicolumn{3}{c}{With hint} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Model & Tuning & Cond-V & Cond-T & $\%V$ & Cond-V & Cond-T & $\%V$ \\
+\midrule
+\multirow{2}{*}{SmolVLM}   & base & 24.6 & 21.3 & -- & 24.6 & 20.8 & -- \\
+                           & full & 82.4 & 37.0 & 45 & 86.9 & 31.4 & 36 \\
+\midrule
+\multirow{2}{*}{Qwen2-VL}  & base & 13.1 & 9.1  & -- & 7.6  & 15.5 & -- \\
+                           & full & 45.7 & 30.1 & 66 & 59.6 & 43.6 & 73 \\
+\midrule
+\multirow{2}{*}{InternVL3} & base & 14.6 & 7.6  & -- & 13.1 & 10.6 & -- \\
+                           & full & 82.3 & 69.3 & 84 & 90.1 & 83.1 & 92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Per-template text-only (Cond-T) accuracy} for the fine-tuned (\textit{full}) models with physics hints, on the \textsc{test} split (per-template accuracy is independent of the \texttt{unknown} bucket). Templates are sorted by the cross-model mean; \checkmark marks templates that are text-solvable on average (mean $\ge 0.50$). Perceptual templates (bottom rows) correctly collapse without the video for the models that use it.}
+\label{tab:cond_t_pertype}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrcccc c}
+\toprule
+Template & $n$ & SmolVLM & InternVL3 & Qwen2-VL & Mean & Leak \\
+\midrule
+    \texttt{direction\_reversal} & 238 & 0.89 & 0.90 & 0.90 & 0.90 & \checkmark \\
+    \texttt{four\_hop\_causation} & 56 & 0.93 & 1.00 & 0.48 & 0.80 & \checkmark \\
+    \texttt{stationary\_duration} & 1319 & 0.54 & 1.00 & 0.79 & 0.77 & \checkmark \\
+    \texttt{collision\_presence} & 1978 & 0.77 & 0.71 & 0.69 & 0.72 & \checkmark \\
+    \texttt{friction\_scaling} & 1114 & 0.16 & 1.00 & 1.00 & 0.72 & \checkmark \\
+    \texttt{indirect\_causation} & 67 & 0.13 & 1.00 & 0.94 & 0.69 & \checkmark \\
+    \texttt{newtons\_second\_law} & 1367 & 0.69 & 1.00 & 0.38 & 0.69 & \checkmark \\
+    \texttt{velocity\_scaling} & 1102 & 0.00 & 1.00 & 0.95 & 0.65 & \checkmark \\
+    \texttt{apparent\_contradiction} & 1076 & 0.03 & 1.00 & 0.85 & 0.62 & \checkmark \\
+    \texttt{energy\_analysis\_taxonomy} & 341 & 0.07 & 1.00 & 0.79 & 0.62 & \checkmark \\
+    \texttt{property\_competition} & 36 & 0.31 & 1.00 & 0.50 & 0.60 & \checkmark \\
+    \texttt{mass\_ratio} & 212 & 0.02 & 0.95 & 0.81 & 0.59 & \checkmark \\
+    \texttt{temporal\_consistency} & 188 & 0.00 & 1.00 & 0.57 & 0.52 & \checkmark \\
+    \texttt{friction\_coefficient\_comparison} & 682 & 0.00 & 0.98 & 0.55 & 0.51 & \checkmark \\
+    \texttt{stationary\_start\_time} & 1326 & 0.21 & 0.88 & 0.40 & 0.50 &  \\
+    \texttt{rolling\_detection} & 1979 & 0.31 & 0.80 & 0.29 & 0.46 &  \\
+    \texttt{fastest\_object} & 1196 & 0.20 & 0.97 & 0.22 & 0.46 &  \\
+    \texttt{shape\_distribution} & 1355 & 0.31 & 1.00 & 0.01 & 0.44 &  \\
+    \texttt{object\_count} & 1983 & 0.42 & 0.88 & 0.01 & 0.44 &  \\
+    \texttt{momentum\_conservation} & 819 & 0.02 & 0.42 & 0.86 & 0.43 &  \\
+    \texttt{friction\_comparison} & 1947 & 0.08 & 0.90 & 0.23 & 0.40 &  \\
+    \texttt{relative\_velocity\_magnitude} & 150 & 0.00 & 0.76 & 0.01 & 0.26 &  \\
+    \texttt{event\_sequence} & 52 & 0.12 & 0.56 & 0.06 & 0.24 &  \\
+    \texttt{stopped\_objects\_count} & 1981 & 0.42 & 0.18 & 0.04 & 0.21 &  \\
+    \texttt{relative\_velocity\_decision} & 71 & 0.01 & 0.51 & 0.04 & 0.19 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Leak-Filtered, Video-Required Accuracy}
+\label{app:leak-filtered}
+
+Table~\ref{tab:leakfiltered} sanitizes the fine-tuned (\textit{full}) headline scores in two steps. \textbf{Answerable} removes the always-correct \texttt{unknown} bucket ($n\!=\!22{,}635$; discussed in Section~\ref{sec:leak-filtered}); \textbf{Video-required} additionally drops the $14$ templates shown text-solvable on average in Section~\ref{sec:cond-t}, leaving $12{,}859$ questions whose answers should depend on the pixels.
+
+The video-required filter is far more consequential than the \texttt{unknown} correction: Qwen2-VL falls from $64.0$ to $36.1$, SmolVLM from $88.3$ to $77.8$, and InternVL3 from $91.2$ to $87.6$ (with hints). This is nonetheless a \emph{conservative} correction. The $14$ excluded templates are those that leak \emph{on average}; per-model leakage extends further, so the video-required score retains residual leak. The last column of Table~\ref{tab:leakfiltered} makes this explicit: on the very same video-required subset, the text-only Cond-T of InternVL3 is still $75.0\%$ (with hints)---the fixed filter removes the shared leaks but not InternVL3's idiosyncratic ones (e.g., \texttt{shape\_distribution} at Cond-T $=\!1.00$). Any single aggregate, even the video-required one, is therefore an upper bound on genuine visual competence; the per-template Cond-V/Cond-T pair (Table~\ref{tab:cond_t_pertype}) is the most faithful reading.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Metric hygiene for the fine-tuned (\textit{full}) models.} \textbf{Raw} is the official evaluator (Table~\ref{tab:finetune-ablation}); \textbf{Answ.}\ excludes the always-correct \texttt{unknown}/unanswerable bucket ($n\!=\!22{,}635$); \textbf{Vid-req} additionally excludes the $14$ text-solvable templates of Section~\ref{sec:cond-t} ($n\!=\!12{,}859$). \textbf{Vid-req Cond-T} is the \emph{text-only} accuracy on that same subset---the residual leak a fixed filter cannot remove. All values \%.}
+\label{tab:leakfiltered}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Model & Hint & Raw & Answ. & Vid-req & Vid-req Cond-T \\
+\midrule
+\multirow{2}{*}{SmolVLM}   & no  & 84.4 & 82.4 & 70.1 & 29.4 \\
+                           & yes & 88.3 & 86.9 & 77.8 & 26.4 \\
+\midrule
+\multirow{2}{*}{Qwen2-VL}  & no  & 51.6 & 45.7 & 27.1 & 13.9 \\
+                           & yes & 64.0 & 59.6 & 36.1 & 20.4 \\
+\midrule
+\multirow{2}{*}{InternVL3} & no  & 84.2 & 82.3 & 72.9 & 50.6 \\
+                           & yes & 91.2 & 90.1 & 87.6 & 75.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
 

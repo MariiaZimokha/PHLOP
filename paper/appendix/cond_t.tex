@@ -1,0 +1,64 @@
+This appendix supports the text-only ablation of Section~\ref{sec:cond-t}. Table~\ref{tab:cond_t_exunk} repeats the main Cond-V/Cond-T comparison with the degenerate \texttt{unknown} bucket \emph{removed} (the main-text Table~\ref{tab:cond_t} follows the official evaluator and includes it). Because \texttt{unknown} is scored correct in every condition, removing it lowers all absolute accuracies but leaves the story intact: fine-tuned InternVL3 still recovers $84$--$92\%$ of its with-video score without any video, Qwen2-VL $66$--$73\%$, and SmolVLM $36$--$45\%$, and the physics-hint text-only gains persist ($+13.5$ points for Qwen2-VL, $+13.8$ for InternVL3). Table~\ref{tab:cond_t_pertype} gives the full per-template Cond-T breakdown for the fine-tuned models (per-template accuracy does not involve the \texttt{unknown} bucket and is thus basis-independent).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Cond-V vs.\ Cond-T excluding the \texttt{unknown} bucket} (robustness check for Table~\ref{tab:cond_t}). $\%V=\text{Cond-T}/\text{Cond-V}$ for the fine-tuned rows. Conclusions match the main text.}
+\label{tab:cond_t_exunk}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{3}{c}{No hint} & \multicolumn{3}{c}{With hint} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Model & Tuning & Cond-V & Cond-T & $\%V$ & Cond-V & Cond-T & $\%V$ \\
+\midrule
+\multirow{2}{*}{SmolVLM}   & base & 24.6 & 21.3 & -- & 24.6 & 20.8 & -- \\
+                           & full & 82.4 & 37.0 & 45 & 86.9 & 31.4 & 36 \\
+\midrule
+\multirow{2}{*}{Qwen2-VL}  & base & 13.1 & 9.1  & -- & 7.6  & 15.5 & -- \\
+                           & full & 45.7 & 30.1 & 66 & 59.6 & 43.6 & 73 \\
+\midrule
+\multirow{2}{*}{InternVL3} & base & 14.6 & 7.6  & -- & 13.1 & 10.6 & -- \\
+                           & full & 82.3 & 69.3 & 84 & 90.1 & 83.1 & 92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Per-template text-only (Cond-T) accuracy} for the fine-tuned (\textit{full}) models with physics hints, on the \textsc{test} split (per-template accuracy is independent of the \texttt{unknown} bucket). Templates are sorted by the cross-model mean; \checkmark marks templates that are text-solvable on average (mean $\ge 0.50$). Perceptual templates (bottom rows) correctly collapse without the video for the models that use it.}
+\label{tab:cond_t_pertype}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrcccc c}
+\toprule
+Template & $n$ & SmolVLM & InternVL3 & Qwen2-VL & Mean & Leak \\
+\midrule
+    \texttt{direction\_reversal} & 238 & 0.89 & 0.90 & 0.90 & 0.90 & \checkmark \\
+    \texttt{four\_hop\_causation} & 56 & 0.93 & 1.00 & 0.48 & 0.80 & \checkmark \\
+    \texttt{stationary\_duration} & 1319 & 0.54 & 1.00 & 0.79 & 0.77 & \checkmark \\
+    \texttt{collision\_presence} & 1978 & 0.77 & 0.71 & 0.69 & 0.72 & \checkmark \\
+    \texttt{friction\_scaling} & 1114 & 0.16 & 1.00 & 1.00 & 0.72 & \checkmark \\
+    \texttt{indirect\_causation} & 67 & 0.13 & 1.00 & 0.94 & 0.69 & \checkmark \\
+    \texttt{newtons\_second\_law} & 1367 & 0.69 & 1.00 & 0.38 & 0.69 & \checkmark \\
+    \texttt{velocity\_scaling} & 1102 & 0.00 & 1.00 & 0.95 & 0.65 & \checkmark \\
+    \texttt{apparent\_contradiction} & 1076 & 0.03 & 1.00 & 0.85 & 0.62 & \checkmark \\
+    \texttt{energy\_analysis\_taxonomy} & 341 & 0.07 & 1.00 & 0.79 & 0.62 & \checkmark \\
+    \texttt{property\_competition} & 36 & 0.31 & 1.00 & 0.50 & 0.60 & \checkmark \\
+    \texttt{mass\_ratio} & 212 & 0.02 & 0.95 & 0.81 & 0.59 & \checkmark \\
+    \texttt{temporal\_consistency} & 188 & 0.00 & 1.00 & 0.57 & 0.52 & \checkmark \\
+    \texttt{friction\_coefficient\_comparison} & 682 & 0.00 & 0.98 & 0.55 & 0.51 & \checkmark \\
+    \texttt{stationary\_start\_time} & 1326 & 0.21 & 0.88 & 0.40 & 0.50 &  \\
+    \texttt{rolling\_detection} & 1979 & 0.31 & 0.80 & 0.29 & 0.46 &  \\
+    \texttt{fastest\_object} & 1196 & 0.20 & 0.97 & 0.22 & 0.46 &  \\
+    \texttt{shape\_distribution} & 1355 & 0.31 & 1.00 & 0.01 & 0.44 &  \\
+    \texttt{object\_count} & 1983 & 0.42 & 0.88 & 0.01 & 0.44 &  \\
+    \texttt{momentum\_conservation} & 819 & 0.02 & 0.42 & 0.86 & 0.43 &  \\
+    \texttt{friction\_comparison} & 1947 & 0.08 & 0.90 & 0.23 & 0.40 &  \\
+    \texttt{relative\_velocity\_magnitude} & 150 & 0.00 & 0.76 & 0.01 & 0.26 &  \\
+    \texttt{event\_sequence} & 52 & 0.12 & 0.56 & 0.06 & 0.24 &  \\
+    \texttt{stopped\_objects\_count} & 1981 & 0.42 & 0.18 & 0.04 & 0.21 &  \\
+    \texttt{relative\_velocity\_decision} & 71 & 0.01 & 0.51 & 0.04 & 0.19 &  \\
+\bottomrule
+\end{tabular}
+\end{table}

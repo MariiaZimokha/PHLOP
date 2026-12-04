@@ -1,0 +1,102 @@
+
+\documentclass{article}
+\usepackage{spconf,amsmath,amssymb,amsfonts,graphicx}
+% Sorts and compresses multiple citations, which float-ordered numbering breaks.
+% Must be loaded before hyperref.
+\IfFileExists{cite.sty}{\usepackage{cite}}{}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{pifont}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+% ORCID iD icons after author names. If the package is unavailable the icons are
+% simply omitted; ORCIDs are validated through the ICASSP submission portal anyway.
+\IfFileExists{orcidlink.sty}{\usepackage{orcidlink}}{\newcommand{\orcidlink}[1]{}}
+% \usepackage{dblfloatfix}
+
+\graphicspath{{figures/}{images/}}
+
+\newcommand{\cmark}{\textcolor{green!60!black}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{red}{\ding{55}}}
+\newcommand{\warn}{\textbf{--}}
+
+% Tighten float separation (article defaults are loose for a 4-page limit).
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\title{PHLOP: A Physics-Grounded Video Question-Answering Benchmark
+with Hierarchical Event Labels and Real-Valued Object Properties}
+
+% Three authors, two affiliations: the ICASSP 2027 paper kit (FAQ 3) prescribes
+% \name with superscript marks separated by \qquad, and a legend in \address.
+% Order here must match the online submission form exactly.
+\name{Mariia Zimokha$^{1}$\,\orcidlink{0009-0004-2795-6739} \qquad
+      Kyrylo Yemets$^{2}$\,\orcidlink{0000-0002-5157-9118} \qquad
+      Iran R. Roman$^{1}$\,\orcidlink{0000-0003-3781-7244}}
+\address{$^{1}$School of EECS, Queen Mary University of London, London, UK\\
+         $^{2}$Department of Artificial Intelligence, Lviv Polytechnic National University, Lviv, Ukraine}
+\begin{document}
+\ninept
+
+\maketitle
+% spconf sets \flushbottom, which stretches any column that breaks early into a
+% visible hole (e.g. between a top float and the text below it). Ragged bottoms
+% keep text flush under floats; columns may end a few points apart instead.
+\raggedbottom
+
+\begin{abstract}
+  Video--language models often reach high accuracy on physics QA without grounded physical reasoning, because many benchmarks allow template memorization or textual shortcuts.
+  We introduce PHLOP (Physics-Grounded Hierarchical Labels for Object Properties): 20{,}000 MuJoCo rigid-body videos with per-frame taxonomy labels, real-valued attributes (mass, friction, elasticity, velocity), and train/val/test splits whose test materials are held out of training.
+  LoRA fine-tuning of three open VLMs (SmolVLM2, Qwen2-VL, InternVL3) lifts accuracy above a near-chance zero-shot baseline, but a text-only ablation---the same questions with the video replaced by blank frames---shows that much of the gain is template-solvable:
+  the fine-tuned models keep $36$--$92\%$ of their accuracy without video, so they largely learn the wording of the questions and the property values provided rather than the dynamics of the scene.
+  We report a video-required accuracy, measured after removing the templates the models already answer from text alone,
+  and we release the code that generates and annotates the videos, the question templates, and the evaluation scripts.
+\end{abstract}
+
+\begin{keywords}
+video question answering, intuitive physics, simulation, vision--language models, benchmark
+\end{keywords}
+
+
+\section{Introduction}
+\input{chapters/introduction}
+
+\section{Related Work}
+\input{chapters/related_work}
+
+\section{The PHLOP Benchmark}
+\input{chapters/methodology}
+
+\section{Experiments}
+\label{sec:finetune-results}
+\input{chapters/results}
+
+\section{Conclusion}
+\input{chapters/conclusion}
+
+% \appendices
+% \section{Video Frame Sequences}
+% \label{app:video}
+% \input{appendix/video_frames}
+
+% References set one size down so the 5th page holds the bibliography, the
+% acknowledgment, and the ethics statement without spilling onto a 6th.
+
+\bibliographystyle{IEEEbib}
+\bibliography{references}
+
+% Required by ICASSP policy for every paper, whether or not approval was needed.
+% Permitted on the 5th page together with references and funding acknowledgements.
+% \section{Acknowledgments}
+% Parts of the text and the analysis scripts were drafted with an AI assistant and checked by the authors against the logs.
+
+% \section{Compliance with Ethical Standards}
+% This is a numerical simulation study for which no ethical approval was required. All videos are generated in a physics simulator; no human or animal subjects were involved, and the only models used are publicly released pretrained checkpoints.
+
+\end{document}

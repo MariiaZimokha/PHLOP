@@ -1,0 +1,135 @@
+{
+  "tag": "qwen2vl_texttrain_full_with_physics_static_video",
+  "ckpt": "results/models_text_only_train/qwen2vl_full_physics",
+  "mode": "video",
+  "use_physics": true,
+  "n": 22635,
+  "answer_accuracy": 0.7403136735144688,
+  "per_question_type": {
+    "stationary_duration": {
+      "accuracy": 0.8741470811220622,
+      "f1": 0.8741470811220622,
+      "count": 1319
+    },
+    "stopped_objects_count": {
+      "accuracy": 0.4098939929328622,
+      "f1": 0.4098939929328622,
+      "count": 1981
+    },
+    "stationary_start_time": {
+      "accuracy": 0.44871794871794873,
+      "f1": 0.44871794871794873,
+      "count": 1326
+    },
+    "collision_presence": {
+      "accuracy": 0.698685540950455,
+      "f1": 0.698685540950455,
+      "count": 1978
+    },
+    "object_count": {
+      "accuracy": 0.8749369641956631,
+      "f1": 0.8749369641956631,
+      "count": 1983
+    },
+    "friction_comparison": {
+      "accuracy": 0.4699537750385208,
+      "f1": 0.5798664612223934,
+      "count": 1947
+    },
+    "rolling_detection": {
+      "accuracy": 0.5012632642748863,
+      "f1": 0.5012632642748863,
+      "count": 1979
+    },
+    "shape_distribution": {
+      "accuracy": 0.9867158671586715,
+      "f1": 0.9881918819188192,
+      "count": 1355
+    },
+    "newtons_second_law": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 1367
+    },
+    "velocity_scaling": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 1102
+    },
+    "friction_scaling": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 1114
+    },
+    "fastest_object": {
+      "accuracy": 0.6797658862876255,
+      "f1": 0.8339513120658606,
+      "count": 1196
+    },
+    "apparent_contradiction": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 1076
+    },
+    "friction_coefficient_comparison": {
+      "accuracy": 0.9134897360703812,
+      "f1": 0.9761222648319423,
+      "count": 682
+    },
+    "momentum_conservation": {
+      "accuracy": 0.7362637362637363,
+      "f1": 0.9340659340659341,
+      "count": 819
+    },
+    "energy_analysis_taxonomy": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 341
+    },
+    "indirect_causation": {
+      "accuracy": 0.0,
+      "f1": 0.009950248756218904,
+      "count": 67
+    },
+    "four_hop_causation": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 56
+    },
+    "relative_velocity_magnitude": {
+      "accuracy": 0.66,
+      "f1": 0.83,
+      "count": 150
+    },
+    "event_sequence": {
+      "accuracy": 0.40384615384615385,
+      "f1": 0.9737762237762237,
+      "count": 52
+    },
+    "temporal_consistency": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "count": 188
+    },
+    "direction_reversal": {
+      "accuracy": 0.8697478991596639,
+      "f1": 0.8697478991596639,
+      "count": 238
+    },
+    "property_competition": {
+      "accuracy": 0.8333333333333334,
+      "f1": 0.8933333333333332,
+      "count": 36
+    },
+    "mass_ratio": {
+      "accuracy": 0.7452830188679245,
+      "f1": 0.7452830188679245,
+      "count": 212
+    },
+    "relative_velocity_decision": {
+      "accuracy": 0.5352112676056338,
+      "f1": 0.8326760563380281,
+      "count": 71
+    }
+  }
+}

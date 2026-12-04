@@ -1,0 +1,18 @@
+{
+  "runs": [
+    {
+      "family": "internvl3",
+      "cfg": "full",
+      "use_physics": false,
+      "ckpt": "results/models_text_only_train/internvl3_full_no_physics",
+      "camera_mode": "static"
+    },
+    {
+      "family": "internvl3",
+      "cfg": "full",
+      "use_physics": true,
+      "ckpt": "results/models_text_only_train/internvl3_full_with_physics",
+      "camera_mode": "static"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "tag": "smolvlm_texttrain_full_no_physics_static_video",
+  "ckpt": "results/models_text_only_train/smolvlm_full_no_physics",
+  "mode": "video",
+  "use_physics": false,
+  "n": 25436,
+  "answer_accuracy": 0.4553388897625413,
+  "per_question_type": {
+    "stationary_duration": {
+      "accuracy": 0.4025777103866566,
+      "f1": 0.105341646571428,
+      "count": 1319
+    },
+    "stopped_objects_count": {
+      "accuracy": 0.2791519434628975,
+      "f1": 0.07515334327658543,
+      "count": 1981
+    },
+    "stationary_start_time": {
+      "accuracy": 0.36726998491704377,
+      "f1": 0.023953597141170232,
+      "count": 1326
+    },
+    "collision_presence": {
+      "accuracy": 0.916582406471183,
+      "f1": 0.04761156567980986,
+      "count": 1978
+    },
+    "object_count": {
+      "accuracy": 0.3106404437720625,
+      "f1": 0.15663886554810397,
+      "count": 1983
+    },
+    "friction_comparison": {
+      "accuracy": 0.030816640986132512,
+      "f1": 0.01439839451911778,
+      "count": 1947
+    },
+    "rolling_detection": {
+      "accuracy": 0.32895401718039413,
+      "f1": 0.047866772522910064,
+      "count": 1979
+    },
+    "shape_distribution": {
+      "accuracy": 0.2243542435424354,
+      "f1": 0.10627174315026078,
+      "count": 1355
+    },
+    "newtons_second_law": {
+      "accuracy": 0.2531089978054133,
+      "f1": 0.06589412982263293,
+      "count": 1367
+    },
+    "velocity_scaling": {
+      "accuracy": 0.7078039927404719,
+      "f1": 0.4471497158509155,
+      "count": 1102
+    },
+    "friction_scaling": {
+      "accuracy": 0.41921005385996407,
+      "f1": 0.36868864752407887,
+      "count": 1114
+    },
+    "unknown": {
+      "accuracy": 1.0,
+      "f1": 0.19742948946804711,
+      "count": 2801
+    },
+    "fastest_object": {
+      "accuracy": 0.2265886287625418,
+      "f1": 0.2477287202461264,
+      "count": 1196
+    },
+    "apparent_contradiction": {
+      "accuracy": 0.4879182156133829,
+      "f1": 0.2608378876974103,
+      "count": 1076
+    },
+    "friction_coefficient_comparison": {
+      "accuracy": 0.6656891495601173,
+      "f1": 0.2696790364699844,
+      "count": 682
+    },
+    "momentum_conservation": {
+      "accuracy": 0.2087912087912088,
+      "f1": 0.26054399064915257,
+      "count": 819
+    },
+    "energy_analysis_taxonomy": {
+      "accuracy": 0.4868035190615836,
+      "f1": 0.2284102340271028,
+      "count": 341
+    },
+    "indirect_causation": {
+      "accuracy": 0.373134328358209,
+      "f1": 0.12250355167282452,
+      "count": 67
+    },
+    "four_hop_causation": {
+      "accuracy": 0.5714285714285714,
+      "f1": 0.2554254237503266,
+      "count": 56
+    },
+    "relative_velocity_magnitude": {
+      "accuracy": 0.29333333333333333,
+      "f1": 0.2105505197823461,
+      "count": 150
+    },
+    "event_sequence": {
+      "accuracy": 0.019230769230769232,
+      "f1": 0.5737009384607313,
+      "count": 52
+    },
+    "temporal_consistency": {
+      "accuracy": 0.5691489361702128,
+      "f1": 0.3931882957041792,
+      "count": 188
+    },
+    "direction_reversal": {
+      "accuracy": 0.9537815126050421,
+      "f1": 0.06528513219944325,
+      "count": 238
+    },
+    "property_competition": {
+      "accuracy": 0.4444444444444444,
+      "f1": 0.35810845268503966,
+      "count": 36
+    },
+    "mass_ratio": {
+      "accuracy": 0.6037735849056604,
+      "f1": 0.08469853123919953,
+      "count": 212
+    },
+    "relative_velocity_decision": {
+      "accuracy": 0.08450704225352113,
+      "f1": 0.23693336708578228,
+      "count": 71
+    }
+  }
+}

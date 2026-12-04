@@ -66,6 +66,7 @@ This document lists all questions generated from `phlop/advanced_physics_questio
 - **Type**: Multiple Choice
 - **Difficulty**: Hard
 - **Question Type**: `momentum_conservation`
+- **Validity**: High leak — ratio is in the stem (see Validity Flags).
 
 ---
 
@@ -188,6 +189,7 @@ This document lists all questions generated from `phlop/advanced_physics_questio
 - **Question Type**: `property_competition`
 - **Category**: Property Competition
 - **Note**: Tests understanding of how conflicting properties (mass, friction) interact to determine outcomes
+- **Validity**: High leak — numeric mass/friction in the stem (see Validity Flags).
 
 ---
 
@@ -200,6 +202,7 @@ This document lists all questions generated from `phlop/advanced_physics_questio
 - **Difficulty**: Medium
 - **Question Type**: `newtons_second_law`
 - **Category**: Conceptual Physics
+- **Validity**: Video-free textbook item (see Validity Flags).
 
 ### Stationary but Rotating (Apparent Contradiction)
 - **Question**: "At t={time}s, a {object} is stationary but rotating. Is this physically possible?"
@@ -280,6 +283,44 @@ This document lists all questions generated from `phlop/advanced_physics_questio
 - **Question Type**: `four_hop_causation`
 - **Category**: Multi-Hop Reasoning
 - **Note**: System first attempts to find 4-hop chains, falls back to 3-hop if not found
+
+---
+
+## Validity Flags (Threats to Validity)
+
+> Documentation of **current** generator behavior as reflected in the published paper metrics. No generator changes are applied here that would require regenerating QA or re-running evals. These flags support honest paper framing (Threats to Validity), not a new benchmark build.
+
+The following question types can be answered with little or no visual dynamics, or overstate “counterfactual” depth. The paper should not claim that high accuracy on these types proves grounded visual physical reasoning.
+
+**Now measured empirically** by the no-video (Cond-T) ablation: the same fine-tuned checkpoints are re-run on the same `test` questions with the video replaced by blank frames. `Cond-T` below is the text-only accuracy of the fine-tuned (`full`, with-physics) model (blank video); high values mean the item is answerable without watching the scene. Numbers are from `notebooks/analyze_text_only.py` (excl. `unknown`). All three models are now included; InternVL3's earlier pass was discarded (adapter silently ran base weights) and re-run with a verified loader.
+
+| Question type | A-priori issue | SmolVLM | InternVL3 | Qwen2-VL | Empirical verdict |
+|---|---|---|---|---|---|
+| `direction_reversal` | Sign/direction stated or trivial | 0.90 | 0.90 | 0.90 | **Leak (all 3)** |
+| `collision_presence` | Often decidable from stem framing | 0.77 | 0.71 | 0.69 | **Leak (all 3)** |
+| `friction_scaling` | Verbal what-if, not re-simulation | 0.16 | **1.00** | **1.00** | **Leak (InternVL3, Qwen)** |
+| `velocity_scaling` | Verbal formula; speed often in stem | 0.00 | **1.00** | **0.95** | **Leak (InternVL3, Qwen)** |
+| `momentum_conservation` | Ratio embedded in stem | 0.02 | 0.42 | **0.86** | **Leak (Qwen)** |
+| `mass_ratio` | Masses stated in stem | 0.02 | **0.95** | **0.81** | **Leak (InternVL3, Qwen)** |
+| `energy_analysis_taxonomy` | Leans on taxonomy labels | 0.07 | **1.00** | **0.79** | **Leak (InternVL3, Qwen)** |
+| `apparent_contradiction` | Meta-reasoning over labels | 0.03 | **1.00** | **0.85** | **Leak (InternVL3, Qwen)** |
+| `newtons_second_law` | Video-free textbook prompt | **0.69** | **1.00** | 0.38 | **Leak (SmolVLM, InternVL3)** |
+| `four_hop_causation` | Chainable from stem entities | **0.93** | **1.00** | 0.48 | **Leak (SmolVLM, InternVL3)** |
+| `indirect_causation` | Chainable from stem entities | 0.13 | **1.00** | **0.94** | **Leak (InternVL3, Qwen)** |
+| `stationary_duration` | Duration sometimes stated | 0.54 | **1.00** | **0.79** | **Leak (all 3)** |
+| `property_competition` | Mass/friction pasted into stem | 0.31 | **1.00** | 0.50 | **Leak (InternVL3)** (small n=36) |
+| `temporal_consistency` | Meta-reasoning over labels | 0.00 | **1.00** | 0.57 | **Leak (InternVL3, Qwen)** |
+| `friction_coefficient_comparison` | Comparative, values in stem | 0.00 | **0.98** | 0.55 | **Leak (InternVL3, Qwen)** |
+| `relative_velocity_magnitude` | Requires visual tracking | 0.00 | 0.76 | 0.01 | Video-required for SmolVLM/Qwen; InternVL3 memorized |
+| `relative_velocity_decision` | Requires visual tracking | 0.01 | 0.51 | 0.04 | Video-required for SmolVLM/Qwen; InternVL3 memorized |
+
+Key takeaways: (1) leakage is **real, large, and worst for the best model** — InternVL3 (highest headline accuracy) recovers **86–93%** of its with-video score text-only (official basis, matching the paper's headline table; **84–92%** with the degenerate `unknown` bucket removed), hitting Cond-T = 1.00 on a dozen templates; Qwen2-VL recovers 73–78% (66–73% excl. `unknown`); SmolVLM 44–52% (36–45% excl. `unknown`); (2) leakage is **model-specific** — Qwen exploits numeric/formula stems, SmolVLM exploits textbook/causal-chain stems, InternVL3 memorizes almost everything; (3) the a-priori "high-leak" set (momentum/newtons/property_competition) is only *partly* confirmed and misses strong empirical leaks like `friction_scaling`, `velocity_scaling`, and `direction_reversal`; (4) physics hints raise text-only accuracy by **+13.8 pts** (InternVL3) and **+13.5 pts** (Qwen) — direct evidence of hint leakage; (5) purely perceptual templates correctly collapse to ≤4% without video for the models that use it (SmolVLM, Qwen), validating the ablation.
+
+**Completed (Section: No-Video Ablation / Cond-T in the paper):**
+1. ✅ Text-only (no-video) accuracy per question type — `notebooks/results_text_only/`, summarized by `analyze_text_only.py`.
+2. ✅ Cond-V vs Cond-T overall and Δ, excl. `unknown` — Table `tab:cond_t` (all 3 models).
+3. ✅ InternVL3 `full` Cond-T — re-run with verified LoRA loader; adapter confirmed applied.
+4. ⏳ Answerable-only score excluding static-camera unanswerable items (~11%) — still recommended.
 
 ---
 

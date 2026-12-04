@@ -1,0 +1,107 @@
+{
+  "n_scenes": 16000,
+  "n_object_frames": 9628062,
+  "n_objects": 63762,
+  "n_collisions_checked": 7758,
+  "agree_linear": [
+    0.9933774834437086,
+    9628062
+  ],
+  "agree_state": [
+    0.9947040224709812,
+    9628062
+  ],
+  "agree_friction_cube": [
+    1.0,
+    3177750
+  ],
+  "agree_rotation_ball": [
+    1.0,
+    3195300
+  ],
+  "agree_collision": 0.9966486207785512,
+  "linear_label_share": {
+    "Stationary": 65.5,
+    "Constant Velocity": 27.58,
+    "Decelerating": 6.07,
+    "Accelerating": 0.85
+  },
+  "friction_label_share_cubes": {
+    "Friction Stop": 91.54,
+    "Sliding with Friction": 6.95,
+    "none": 1.51
+  },
+  "rotation_label_share_balls": {
+    "Rolling Motion": 66.82,
+    "Rolling Motion with Slipping": 15.23,
+    "Pure Rotation": 13.9,
+    "none": 4.06
+  },
+  "friction_stop_share_cubes": 0.9153854142081661,
+  "never_moved_objectframes_cubes": 0.17875855558177955,
+  "friction_stop_given_never_moved": 0.9932329900536925,
+  "friction_stop_given_moved": 0.8984404337663333,
+  "friction_stop_on_cubes_that_never_moved_share_of_all_FS": 0.19396080809497585,
+  "scenes_with_any_never_moving_cube": 3401,
+  "median_abs_speed_minus_fd_m_s_all": 6.251280046903895e-05,
+  "median_abs_speed_minus_fd_m_s_moving": 0.08947548785339701,
+  "share_frames_abs_diff_gt_0.05_m_s": 0.3390448669732289,
+  "linear_label_flip_rate_under_threshold_perturbation": {
+    "lin_vel_x0.5": 0.32,
+    "lin_vel_x2": 0.71,
+    "lin_acc_x0.5": 0.11,
+    "lin_acc_x2": 0.07,
+    "lin_eps_x0.5": 0.0,
+    "lin_eps_x2": 0.0
+  },
+  "share_moving_frames_speed_within_2x_vel_threshold": 0.010298334181894549,
+  "friction_flip_rate_perturbed": {
+    "fric_applicable": 100.0,
+    "fric_align_0.80": 0.0,
+    "fric_align_0.95": 0.0,
+    "fric_vel_x0.5": 0.13,
+    "fric_vel_x2": 0.22,
+    "fric_acc_x0.5": 0.15,
+    "fric_acc_x2": 0.14,
+    "fric_eps_x0.5": 0.0,
+    "fric_eps_x2": 0.0
+  },
+  "sliding_label_align_value_quantiles": {
+    "p5": 5.212,
+    "p50": 13.488,
+    "p95": 36.384
+  },
+  "sliding_label_align_gt_0.9_share": 1.0,
+  "sliding_label_accel_mag_quantiles": {
+    "p5": 1.975,
+    "p50": 3.794,
+    "p95": 9.596
+  },
+  "sliding_label_with_speed_gt_0.5_share": 0.7356369691923397,
+  "rolling_labels_share_balls": {
+    "Rolling Motion": 0.6682,
+    "Rolling Motion with Slipping": 0.1523,
+    "Pure Rotation": 0.139,
+    "none": 0.0406
+  },
+  "rotation_flip_rate_perturbed": {
+    "rot_applicable": 100.0,
+    "rot_vel_x0.5": 3.8,
+    "rot_vel_x2": 7.5,
+    "rot_acc_x0.5": 0.0,
+    "rot_acc_x2": 0.0,
+    "rot_eps_x0.5": 3.54,
+    "rot_eps_x2": 2.12
+  },
+  "collision_class_share_default": {
+    "Partially": 0.4807,
+    "Highly": 0.2995,
+    "Elastic": 0.2197
+  },
+  "collision_class_flip_rate_lo": 0.18368136117556072,
+  "collision_class_flip_rate_hi": 0.1893529260118587,
+  "collision_ke_ratio_within_0.05_of_0.9_cut": 0.1700180458881155,
+  "collision_ke_ratio_within_0.05_of_0.5_cut": 0.08455787574117041,
+  "collision_ke_ratio_gt_1_share": 0.015596803299819542,
+  "collision_ke_ratio_gt_1.5_share": 0.005027068832173241
+}

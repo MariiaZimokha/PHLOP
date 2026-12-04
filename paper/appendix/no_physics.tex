@@ -1,0 +1,15 @@
+For completeness, Figures~\ref{fig:radar-permodel-nophys} and~\ref{fig:radar-macro-nophys} repeat the curriculum-versus-difficulty radar charts of Section~\ref{sec:finetune-results} for the \emph{no-physics} prompting setting. The trends mirror the physics-augmented case---training on all tasks gives the broadest coverage and the hardest tiers are answered at near-ceiling---but absolute accuracies are lower for the models that rely most on the textual hints, most visibly Qwen2-VL.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{radar_finetuning_comparison_no_physics.pdf}
+    \caption{\textbf{Per-model accuracy by difficulty (no physics hints).} Companion to Figure~\ref{fig:radar-permodel}.}
+    \label{fig:radar-permodel-nophys}
+\end{figure*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{radar_all_models_combined_no_physics.pdf}
+    \caption{\textbf{Macro-average across models (no physics hints).} Companion to Figure~\ref{fig:radar-macro}.}
+    \label{fig:radar-macro-nophys}
+\end{figure}

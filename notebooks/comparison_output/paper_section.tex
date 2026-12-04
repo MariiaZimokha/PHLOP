@@ -23,21 +23,12 @@
 % ---------------------------------------------------------------------
 % (A) REFRAMING SNIPPETS  -- drop into the Abstract / Introduction.
 % ---------------------------------------------------------------------
-% Abstract, replacement sentence for the experiments line:
-%
-%   Beyond zero-shot evaluation, we LoRA-fine-tune three open VLMs on
-%   difficulty-graded curricula under an out-of-distribution split, and find
-%   that physical-reasoning accuracy is strongly curriculum-dependent and that
-%   models lean heavily on textual physics hints---revealing both how these
-%   models acquire physical knowledge and where they exploit non-visual
-%   shortcuts.
-%
-% Introduction, additional contribution bullet:
-%
-%   \item \textbf{Learning and shortcut analysis:} Using an out-of-distribution
-%   split and a difficulty-curriculum fine-tuning study, we characterize
-%   \emph{how} VLMs acquire physical reasoning (curriculum dependency) and
-%   \emph{where} they rely on textual shortcuts rather than visual dynamics.
+% Framing (BENCHMARK-FIRST; synced with conference_101719.tex title/abstract/intro):
+%   Lead contribution = PHLOP, a physics-grounded benchmark (MuJoCo, real-valued
+%   params, per-frame taxonomy labels, factor-disjoint splits) + a curriculum
+%   LoRA training study of three open VLMs. The no-video (Cond-T) diagnostic and
+%   leak-filtered "video-required" metric are shipped as an interpretability
+%   caution and a target for follow-up work -- NOT the paper's central claim.
 % ---------------------------------------------------------------------
 
 
@@ -203,28 +194,25 @@ Setting & Model & Zero-shot & Easy & Easy+Med & Hard & Full \\
 \end{figure}
 
 Table~\ref{tab:finetune-ablation} and Fig.~\ref{fig:ablation-curves} reveal two
-findings about \emph{how} VLMs acquire physical reasoning on PHLOP.
+findings about how VLMs \emph{adapt to PHLOP} under LoRA curricula and hints---not
+that they acquire grounded Newtonian understanding.
 
 \textbf{Curriculum dependency.} Fine-tuning yields large gains over zero-shot for
 all models (e.g.\ InternVL3: $22.7\to92.0\%$ with physics, \textit{easy\_medium}),
 but these gains are \emph{not} monotonic in difficulty. For every model and
 prompting setting, the \textit{hard}-only curriculum underperforms
 \textit{easy\_medium} (e.g.\ SmolVLM $80.0\to59.1\%$ with physics), and accuracy
-largely saturates once easy/medium data is included. This indicates that
-exposure to easier examples is necessary for stable learning of harder physical
-reasoning, rather than the reverse.
+largely saturates once easy/medium data is included. Exposure to easier examples
+appears necessary for stable learning of harder PHLOP templates, rather than the reverse.
 
-\textbf{Reliance on textual hints.} Adding object physical parameters to the
+\textbf{Textual hint sensitivity.} Adding object physical parameters to the
 prompt improves accuracy for nearly all conditions, but the magnitude varies
 sharply by model (Fig.~\ref{fig:physics-delta}): Qwen2-VL gains up to
 $+24.8$~pp, whereas SmolVLM and InternVL3 gain only a few points. The
-disproportionate benefit for the weakest visual learner is consistent with
-models exploiting textual shortcuts in place of grounded visual dynamics. We
-note this is suggestive rather than conclusive---physics hints can also
-legitimately aid grounding---but the pattern (largest gains where visual
-accuracy is lowest, e.g.\ Qwen2-VL's \textit{easy} curriculum rising
-$20.0\to44.8\%$) points toward shortcut reliance. InternVL3 attains the best
-overall accuracy, consistent with its stronger base architecture.
+disproportionate benefit for the weakest visual learner is \emph{suggestive} of
+text reliance; physics hints can also legitimately aid grounding, so we do not
+claim causal proof of shortcuts. InternVL3 attains the best overall accuracy,
+consistent with its stronger base architecture.
 
 
 % =====================================================================
