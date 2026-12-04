@@ -371,11 +371,12 @@ class Simulation:
                 model, mujoco.mjtObj.mjOBJ_JOINT, f"obj{i}_free"
             )
             adr = model.jnt_dofadr[joint_id]
+            qadr = model.jnt_qposadr[joint_id]
             out[obj_id] = {
                 "velocity": [float(x) for x in data.qvel[adr : adr + 3].tolist()],
                 "angular_velocity": [
                     float(x) for x in data.qvel[adr + 3 : adr + 6].tolist()
                 ],
-                "position": data.qpos[adr : adr + 3].tolist(),
+                "position": data.qpos[qadr : qadr + 3].tolist(),
             }
         return out

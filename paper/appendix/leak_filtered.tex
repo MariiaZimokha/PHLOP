@@ -1,0 +1,25 @@
+Table~\ref{tab:leakfiltered} sanitizes the fine-tuned (\textit{full}) headline scores in two steps. \textbf{Answerable} removes the always-correct \texttt{unknown} bucket ($n\!=\!22{,}635$; discussed in Section~\ref{sec:leak-filtered}); \textbf{Video-required} additionally drops the $14$ templates shown text-solvable on average in Section~\ref{sec:cond-t}, leaving $12{,}859$ questions whose answers should depend on the pixels.
+
+The video-required filter is far more consequential than the \texttt{unknown} correction: Qwen2-VL falls from $64.0$ to $36.1$, SmolVLM from $88.3$ to $77.8$, and InternVL3 from $91.2$ to $87.6$ (with hints). This is nonetheless a \emph{conservative} correction. The $14$ excluded templates are those that leak \emph{on average}; per-model leakage extends further, so the video-required score retains residual leak. The last column of Table~\ref{tab:leakfiltered} makes this explicit: on the very same video-required subset, the text-only Cond-T of InternVL3 is still $75.0\%$ (with hints)---the fixed filter removes the shared leaks but not InternVL3's idiosyncratic ones (e.g., \texttt{shape\_distribution} at Cond-T $=\!1.00$). Any single aggregate, even the video-required one, is therefore an upper bound on genuine visual competence; the per-template Cond-V/Cond-T pair (Table~\ref{tab:cond_t_pertype}) is the most faithful reading.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Metric hygiene for the fine-tuned (\textit{full}) models.} \textbf{Raw} is the official evaluator (Table~\ref{tab:finetune-ablation}); \textbf{Answ.}\ excludes the always-correct \texttt{unknown}/unanswerable bucket ($n\!=\!22{,}635$); \textbf{Vid-req} additionally excludes the $14$ text-solvable templates of Section~\ref{sec:cond-t} ($n\!=\!12{,}859$). \textbf{Vid-req Cond-T} is the \emph{text-only} accuracy on that same subset---the residual leak a fixed filter cannot remove. All values \%.}
+\label{tab:leakfiltered}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Model & Hint & Raw & Answ. & Vid-req & Vid-req Cond-T \\
+\midrule
+\multirow{2}{*}{SmolVLM}   & no  & 84.4 & 82.4 & 70.1 & 29.4 \\
+                           & yes & 88.3 & 86.9 & 77.8 & 26.4 \\
+\midrule
+\multirow{2}{*}{Qwen2-VL}  & no  & 51.6 & 45.7 & 27.1 & 13.9 \\
+                           & yes & 64.0 & 59.6 & 36.1 & 20.4 \\
+\midrule
+\multirow{2}{*}{InternVL3} & no  & 84.2 & 82.3 & 72.9 & 50.6 \\
+                           & yes & 91.2 & 90.1 & 87.6 & 75.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,93 @@
+Table~\ref{tab:finetune-ablation} reports overall accuracy under each curriculum, and Figure~\ref{fig:overall-heatmap} breaks it down by question difficulty.
+Zero-shot scores are at or below chance and largely reflect format failure: only $13$--$48\%$ of zero-shot outputs name a listed option (InternVL3 answers ``No'' to most questions), and adding mass and friction moves them erratically (Qwen2-VL $13.1\%$ to $7.6\%$).
+LoRA changes the picture: when properties are given, the \textit{All} curriculum reaches $90.1\%$ (InternVL3), $86.9\%$ (SmolVLM2), and $59.6\%$ (Qwen2-VL); InternVL3 and Qwen2-VL peak slightly higher under \textit{EM} ($91.0\%$ and $64.2\%$).
+Weighting the four tiers equally gives $93.9$, $90.6$, and $71.3$, so the tier imbalance (Fig.~\ref{fig:overall-heatmap}) does not flatter the micro-average.
+A narrow curriculum can also hurt: Qwen2-VL on \textit{E}, with properties withheld, falls below its own zero-shot score ($10.1\%$ vs.\ $13.1\%$).
+Figure~\ref{fig:overall-heatmap} shows why those numbers are not a visual-physics score. Hard and very-hard questions often saturate after fine-tuning while easy questions stay lower, so the question difficulties do not track empirical model difficulty---consistent with template learning on the hard-labeled items.
+Because narrow curricula transfer unevenly, the text-only ablation below uses the \textit{All} checkpoint.
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{Accuracy (\%) on the $22{,}635$ answerable test questions.}
+Columns differ only in the training curriculum (\textit{E}, \textit{EM}, \textit{H}, \textit{All}; Sec.~\ref{sec:curricula}), not in the test-question difficulties of Figure~\ref{fig:overall-heatmap}; \textit{Zero-shot} is the released checkpoint.
+\textit{Mass \& friction}: whether the prompt lists every object's properties (\textit{given}) or omits them (\textit{withheld}).
+\textbf{Bold}: best in column; \underline{underline}: best in row.}
+\label{tab:finetune-ablation}
+\small
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & & \multicolumn{4}{c}{LoRA curriculum} \\
+\cmidrule(lr){4-7}
+Model & \begin{tabular}[b]{@{}l@{}}Mass \&\\friction\end{tabular} & Zero-shot & E & EM & H & All \\
+\midrule
+\multirow{2}{*}{SmolVLM2}  & withheld & 24.59 & 61.4 & 69.3 & 55.6 & \underline{82.4} \\
+                           & given    & \textbf{24.63} & \textbf{66.7} & 77.5 & 54.0 & \underline{86.9} \\
+\midrule
+\multirow{2}{*}{Qwen2-VL}  & withheld & 13.1 & 10.1 & 39.3 & 29.5 & \underline{45.7} \\
+                           & given    & 7.6 & 38.0 & \underline{64.2} & 44.6 & 59.6 \\
+\midrule
+\multirow{2}{*}{InternVL3} & withheld & 14.6 & 61.3 & \underline{84.3} & 82.5 & 82.3 \\
+                           & given    & 13.1 & 64.4 & \underline{\textbf{91.0}} & \textbf{87.1} & \textbf{90.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\label{sec:cond-t}
+We re-run the same checkpoints on the same questions with the video replaced by eight blank frames (identical, so their number is immaterial) and a prompt stating that no video is provided.
+This removes every visual cue, static and temporal alike, so T measures what the text alone supports; Table~\ref{tab:cond_t} reports V, T, and $\%V=\mathrm{T}/\mathrm{V}$.
+Fine-tuned InternVL3 is strongest on V and the most text-driven: with properties withheld it keeps $84\%$ of its score (T $=69.3\%$; video adds $13.0$ points), with them given $92\%$ (T $=83.1\%$; video adds $7.0$).
+Qwen2-VL keeps $66$--$73\%$; SmolVLM2 keeps $36$--$45\%$ and is the only model that clearly uses the frames.
+The majority-answer prior of Sec.~\ref{sec:prompt-types} scores $42.8\%$ with no input at all: SmolVLM2's and Qwen2-VL's T sit near or below it, whereas InternVL3's far exceeds it, so InternVL3 is reading the text rather than guessing the prior.
+Providing the properties raises T by $13.8$ points (InternVL3) and $13.5$ (Qwen2-VL) with no video shown; SmolVLM2 instead loses $5.6$, so the extra text helps only the models that lean on it.
+Part of that gain is lookup: on the four templates that ask for a listed value InternVL3's T rises from $59$ to $93\%$, but it also rises on the other $21$ ($71$ to $82\%$).
+Zero-shot models stay at or below chance on both V and T, so LoRA installs the shortcut; it is not present before training.
+Dropping the $14$ text-solvable templates leaves $12{,}859$ video-required questions; there, accuracy with properties given falls to $36.1\%$ (Qwen2-VL), $77.8\%$ (SmolVLM2), and $87.6\%$ (InternVL3), against $59.6$, $86.9$, and $90.1$ on the full answerable set (VR).
+Even there, InternVL3's text-only score is $75.0\%$ (T$^*$), so a fixed template filter does not remove model-specific leakage.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{heatmap_absolute_accuracy.pdf}
+\caption{\textbf{Test accuracy (\%) by question difficulty.}
+Each block is one model; rows are the training curricula of Table~\ref{tab:finetune-ablation} (\textit{E}, \textit{EM}, \textit{H}, \textit{All}), columns the difficulty of the \emph{test} question; the left half withholds mass and friction from the prompt, the right half lists them.
+\textit{All} is the most even curriculum; a narrow one can be sharp in one column and collapse in the next (SmolVLM2 on \textit{H}: $97.9$ on hard questions, $30.1$ on medium).
+The four tiers partition the $22{,}635$ questions ($9{,}276$ / $9{,}636$ / $3{,}564$ / $159$), so Table~\ref{tab:finetune-ablation} is their count-weighted average.}
+\label{fig:overall-heatmap}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{Text-only ablation} on the same $22{,}635$ questions.
+\textbf{V}: with-video accuracy; \textbf{T}: the same checkpoint with the video replaced by blank frames; $\%V=\mathrm{T}/\mathrm{V}$, the share of the score that needs \emph{no} pixels.
+\textbf{VR}: V after dropping the $14$ text-solvable templates (mean T $\ge 50\%$), leaving $12{,}859$ video-required questions; \textbf{T}$^*$: T on that subset; both use \textit{All} with properties given.
+\textbf{Bold}: the higher score of each V/T pair.}
+\label{tab:cond_t}
+\small
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{llcccccc cc}
+\toprule
+& & \multicolumn{3}{c}{Withheld} & \multicolumn{3}{c}{Given} & \multicolumn{2}{c}{Vid-req.} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Model & Training & V & T & $\%V$ & V & T & $\%V$ & VR & T$^*$ \\
+\midrule
+\multirow{2}{*}{SmolVLM2}  & zero-shot & \textbf{24.59} & 21.3 & -- & \textbf{24.63} & 20.8 & -- & -- & -- \\
+                           & All & \textbf{82.4} & 37.0 & 45 & \textbf{86.9} & 31.4 & 36 & 77.8 & 26.4 \\
+\multirow{2}{*}{Qwen2-VL}  & zero-shot & \textbf{13.1} & 9.1 & -- & 7.6 & \textbf{15.5} & -- & -- & -- \\
+                           & All & \textbf{45.7} & 30.1 & 66 & \textbf{59.6} & 43.6 & 73 & 36.1 & 20.4 \\
+\multirow{2}{*}{InternVL3} & zero-shot & \textbf{14.6} & 7.6 & -- & \textbf{13.1} & 10.6 & -- & -- & -- \\
+                           & All & \textbf{82.3} & 69.3 & 84 & \textbf{90.1} & 83.1 & 92 & 87.6 & 75.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\label{sec:threats}
+These results have a few limits.
+Every accuracy here excludes the $2{,}801$ test questions that cannot be answered from the static camera (Sec.~\ref{sec:prompt-types}); the evaluator instead marks them correct, which adds $1$ to $10$ points, so our numbers are lower than a default run of it.
+% $2{,}801$ statically-unanswerable items, which inflates scores by $1$ to $10$ points and makes our numbers lower than a default run of it.
+The VR filter is defined by the same checkpoints it then re-scores, so it is a post-hoc diagnostic rather than an independent test, and it under-corrects (InternVL3 T$^*=75.0\%$).
+Its $50\%$ threshold is not critical: over $45$--$60\%$ ($8$--$14$ of $25$ templates kept) VR spans $2.0$ (SmolVLM2), $2.1$ (InternVL3), and $13.4$ (Qwen2-VL) points, the ranking is unchanged, and InternVL3's T$^*$ stays at $69$--$77\%$.
+PHLOP's counterfactuals are verbal direction-of-change prompts, whereas ComPhy and CLEVRER re-simulate the scene, so PHLOP's counterfactual claim is the weaker one.
+Table~\ref{tab:phlop_full_comparison} codes each benchmark as we read it, and several cells are contestable.
+Each LoRA run is a single seed on three $\sim$2B open VLMs; we have no human baseline and no closed video--language models.
+The OOD split shifts several factors at once, the test mix is template-imbalanced, and labels were checked by one author on ${\sim}200$ videos without a recorded error rate.
